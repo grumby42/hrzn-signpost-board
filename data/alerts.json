@@ -1,14 +1,14 @@
 {
-  "generated": "2026-11-24T00:50:19.648Z",
+  "generated": "2026-12-01T03:51:17.878Z",
   "alerts": [
     {
       "rule": "pace",
       "sev": "high",
       "ref": "kev-added",
-      "key": "2026:2026-11-23",
-      "title": "CISA KEV additions: 2026 on pace for 345 (+40.8%)",
-      "detail": "308 year-to-date as of 2026-11-23 (89% of the year) vs 245 in 2025. Straight-line run-rate; seasonal or bursty series can mislead.",
-      "fp": "pace|kev-added|2026:2026-11-23"
+      "key": "2026:2026-11-30",
+      "title": "CISA KEV additions: 2026 on pace for 357 (+45.8%)",
+      "detail": "326 year-to-date as of 2026-11-30 (91% of the year) vs 245 in 2025. Straight-line run-rate; seasonal or bursty series can mislead.",
+      "fp": "pace|kev-added|2026:2026-11-30"
     },
     {
       "rule": "pace",
