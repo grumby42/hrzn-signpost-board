@@ -8,7 +8,7 @@
 <body>
 <title>HRZN Signpost Board</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="hrzn-build" content="HRZN-20261208-0258Z">
+<meta name="hrzn-build" content="HRZN-20261213-1540Z">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap">
 <style>
@@ -146,7 +146,7 @@ code{font-family:var(--f-mono);font-size:.92em;background:var(--chip);padding:1p
 <div class="wrap">
   <header class="top">
     <h1>Signpost Board<small>Cyber-physical seam · trends, forecasts and bets · 2006 → safe horizon</small></h1>
-    <div class="stamp">BUILD <span id="buildId">HRZN-20261208-0258Z</span><br>SHIPPED 2026-12-08 02:58 UTC<br><span id="dataAsOf"></span></div>
+    <div class="stamp">BUILD <span id="buildId">HRZN-20261213-1540Z</span><br>SHIPPED 2026-12-13 15:40 UTC<br><span id="dataAsOf"></span></div>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Sections">
@@ -826,29 +826,38 @@ function renderActs(){$("#bfActs").innerHTML=ACTS.map(c=>`<div class="act-col"><
   $("#bfActs").querySelectorAll("a[data-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();show(a.dataset.go)}))}
 function openSeries(id){sel=id;settings.sel=sel;store.set("hrzn.settings.v1",settings);show("board");renderBoard();renderDetail();$("#dTitle").scrollIntoView({block:"start"})}
 const IX=[{id:"cve-published",c:"var(--s1)",l:"CVEs published"},{id:"ics-advisories",c:"var(--s2)",l:"ICS advisories"},{id:"ic3-losses",c:"var(--s4)",l:"IC3 reported losses"},{id:"isc2-workforce",c:"var(--s3)",l:"Cyber workforce",dash:true}];
-function renderIndex(){const base=2019,lines=IX.map(o=>{const s=SV(o.id);if(!s||!s.values[base])return null;const fy=window.HRZN.fullYears(s).filter(y=>y>=base&&s.values[y]!=null);return Object.assign({},o,{s,P:fy.map(y=>[y,s.values[y]/s.values[base]*100])})}).filter(Boolean);
-  if(!lines.length)return;const box=$("#ixBox"),W=Math.max(320,box.clientWidth||700),H=Math.round(Math.min(340,Math.max(220,W*0.42))),pad={l:44,r:205,t:12,b:26};
-  const narrow=W<560;if(narrow)pad.r=12;const x0=base,x1=Math.max(...lines.flatMap(l=>l.P.map(p=>p[0])));const ymax=Math.max(...lines.flatMap(l=>l.P.map(p=>p[1])));
+function renderIndex(){const base=2019,lines=IX.map(o=>{const s=SV(o.id);if(!s||!s.values[base])return null;const fy=window.HRZN.fullYears(s).filter(y=>y>=base&&s.values[y]!=null);
+   const i=info(o.id);const pc=i&&i.pace&&i.py===fy[fy.length-1]+1?{yr:i.py,v:i.pace/s.values[base]*100,ytd:i.ytd,pace:i.pace,asof:s.asof,frac:i.frac}:null;
+   return Object.assign({},o,{s,P:fy.map(y=>[y,s.values[y]/s.values[base]*100]),pc})}).filter(Boolean);
+  if(!lines.length)return;const box=$("#ixBox"),W=Math.max(320,box.clientWidth||700),H=Math.round(Math.min(340,Math.max(220,W*0.42))),pad={l:44,r:225,t:12,b:26};
+  const narrow=W<560;if(narrow)pad.r=12;const x0=base,xf=Math.max(...lines.flatMap(l=>l.P.map(p=>p[0]))),x1=Math.max(xf,...lines.filter(l=>l.pc).map(l=>l.pc.yr));
+  const ymax=Math.max(...lines.flatMap(l=>l.P.map(p=>p[1]).concat(l.pc?[l.pc.v]:[])));
   const ticks=niceTicks(0,ymax,5);const yt=ticks[ticks.length-1]<ymax?ticks[ticks.length-1]+(ticks[1]-ticks[0]):ticks[ticks.length-1];
   const X=x=>pad.l+(x-x0)/((x1-x0)||1)*(W-pad.l-pad.r),Y=v=>pad.t+(1-v/yt)*(H-pad.t-pad.b);let g="";
+  if(x1>xf)g+=`<rect x="${X(xf+0.5)}" y="${pad.t}" width="${X(x1)-X(xf+0.5)+6}" height="${H-pad.t-pad.b}" fill="var(--chip)" opacity=".7"/><text x="${X(x1)}" y="${pad.t+12}" text-anchor="end" font-size="10.5" fill="var(--ink-3)">${x1} pace (estimate)</text>`;
   niceTicks(0,yt,5).forEach(v=>{g+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${pad.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--ink-3)" font-family="var(--f-mono)">${v}</text>`});
   g+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(100)}" y2="${Y(100)}" stroke="var(--ink-3)" stroke-dasharray="3 3"/>`;
-  for(let x=x0;x<=x1;x++)g+=`<text x="${X(x)}" y="${H-7}" text-anchor="middle" font-size="11" fill="var(--ink-3)" font-family="var(--f-mono)">${x}</text>`;
-  const ends=lines.map(l=>{const e=l.P[l.P.length-1];return{l,x:X(e[0]),y:Y(e[1]),v:e[1],yr:e[0]}}).sort((a,b)=>a.y-b.y);for(let k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<15)ends[k].ly=ends[k-1].ly!=null?Math.max(ends[k].y,ends[k-1].ly+15):Math.max(ends[k].y,ends[k-1].y+15);
+  for(let x=x0;x<=x1;x++)g+=`<text x="${X(x)}" y="${H-7}" text-anchor="middle" font-size="11" fill="var(--ink-3)" font-family="var(--f-mono)">${x}${x>xf?"*":""}</text>`;
+  const ends=lines.map(l=>{const e=l.pc?[l.pc.yr,l.pc.v]:l.P[l.P.length-1];return{l,x:X(e[0]),y:Y(e[1]),v:e[1],yr:e[0],pace:!!l.pc}}).sort((a,b)=>a.y-b.y);for(let k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<15)ends[k].ly=ends[k-1].ly!=null?Math.max(ends[k].y,ends[k-1].ly+15):Math.max(ends[k].y,ends[k-1].y+15);
   lines.forEach(l=>{g+=`<path d="${l.P.map((p,k)=>(k?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("")}" fill="none" stroke="${l.c}" stroke-width="2.2"${l.dash?' stroke-dasharray="6 4"':""}/>`;
-   const e=l.P[l.P.length-1];g+=`<circle cx="${X(e[0])}" cy="${Y(e[1])}" r="4" fill="${l.c}" stroke="var(--panel)" stroke-width="2"/>`});
-  if(!narrow)ends.forEach(e=>{const ly=e.ly!=null?e.ly:e.y;if(e.x<X(x1)-1)g+=`<line x1="${e.x+5}" x2="${X(x1)+4}" y1="${e.y}" y2="${ly}" stroke="var(--ink-3)" stroke-dasharray="1 3"/>`;g+=`<text x="${X(x1)+8}" y="${ly+4}" font-size="12" fill="var(--ink)"><tspan font-weight="600">${e.l.l}</tspan> <tspan fill="var(--ink-2)" font-family="var(--f-mono)">×${(e.v/100).toFixed(1)}${e.yr<x1?" ("+e.yr+")":""}</tspan></text>`});
+   const e=l.P[l.P.length-1];g+=`<circle cx="${X(e[0])}" cy="${Y(e[1])}" r="4" fill="${l.c}" stroke="var(--panel)" stroke-width="2"/>`;
+   if(l.pc)g+=`<path d="M${X(e[0]).toFixed(1)} ${Y(e[1]).toFixed(1)}L${X(l.pc.yr).toFixed(1)} ${Y(l.pc.v).toFixed(1)}" fill="none" stroke="${l.c}" stroke-width="2" stroke-dasharray="1.5 4" stroke-linecap="round"/><circle cx="${X(l.pc.yr)}" cy="${Y(l.pc.v)}" r="4.5" fill="var(--panel)" stroke="${l.c}" stroke-width="2"/>`});
+  if(!narrow)ends.forEach(e=>{const ly=e.ly!=null?e.ly:e.y;if(e.x<X(x1)-1)g+=`<line x1="${e.x+5}" x2="${X(x1)+4}" y1="${e.y}" y2="${ly}" stroke="var(--ink-3)" stroke-dasharray="1 3"/>`;g+=`<text x="${X(x1)+8}" y="${ly+4}" font-size="12" fill="var(--ink)"><tspan font-weight="600">${e.l.l}</tspan> <tspan fill="var(--ink-2)" font-family="var(--f-mono)">${e.pace?"~":""}×${(e.v/100).toFixed(1)}${e.pace?" ("+e.yr+" pace)":e.yr<x1?" ("+e.yr+")":""}</tspan></text>`});
   g+=`<line id="ixh" y1="${pad.t}" y2="${H-pad.b}" stroke="var(--ink-3)" stroke-dasharray="2 3" visibility="hidden"/><rect id="ixhit" x="${pad.l}" y="${pad.t}" width="${W-pad.l-pad.r}" height="${H-pad.t-pad.b}" fill="transparent"/>`;
   const svg=$("#ixChart");svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=g;const tip=$("#ixTip"),xh=svg.querySelector("#ixh");
   svg.querySelector("#ixhit").addEventListener("pointermove",ev=>{const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)*(W/r.width),yr=Math.round(x0+(px-pad.l)/(W-pad.l-pad.r)*(x1-x0));if(yr<x0||yr>x1)return;
-   tip.innerHTML=`<b class="num">${yr}</b>`+lines.map(l=>{const p=l.P.find(q=>q[0]===yr);return`<div><span style="color:${l.c}">━</span> ${l.l}: <span class="num">${p?Math.round(p[1]):"—"}</span>${p?` <span class="tiny">(${nf(l.s.values[yr],l.s)})</span>`:""}</div>`}).join("");
-   tip.hidden=false;xh.setAttribute("x1",X(yr));xh.setAttribute("x2",X(yr));xh.setAttribute("visibility","visible");const bx=box.getBoundingClientRect();let left=ev.clientX-bx.left+12;if(left>bx.width-220)left=ev.clientX-bx.left-220;tip.style.left=left+"px";tip.style.top="8px"});
+   tip.innerHTML=`<b class="num">${yr}${yr>xf?" (in progress)":""}</b>`+lines.map(l=>{const p=l.P.find(q=>q[0]===yr);
+     if(!p&&l.pc&&l.pc.yr===yr)return`<div><span style="color:${l.c}">┅</span> ${l.l}: <span class="num">~${Math.round(l.pc.v)}</span> <span class="tiny">(pace ~${nf(l.pc.pace,l.s)}; ${nf(l.pc.ytd,l.s)} actual to ${l.pc.asof})</span></div>`;
+     return`<div><span style="color:${l.c}">━</span> ${l.l}: <span class="num">${p?Math.round(p[1]):"—"}</span>${p?` <span class="tiny">(${nf(l.s.values[yr],l.s)})</span>`:yr>xf?' <span class="tiny">(no 2026 data yet)</span>':""}</div>`}).join("");
+   tip.hidden=false;xh.setAttribute("x1",X(yr));xh.setAttribute("x2",X(yr));xh.setAttribute("visibility","visible");const bx=box.getBoundingClientRect();let left=ev.clientX-bx.left+12;if(left>bx.width-260)left=ev.clientX-bx.left-260;tip.style.left=left+"px";tip.style.top="8px"});
   svg.querySelector("#ixhit").addEventListener("pointerleave",()=>{tip.hidden=true;xh.setAttribute("visibility","hidden")});
-  $("#ixLegend").innerHTML=lines.map(l=>`<span><i style="border-top:2px ${l.dash?"dashed":"solid"} ${l.c}"></i>${l.l}</span>`).join("");
-  const mult=l=>{const e=l.P[l.P.length-1];return`${l.l.replace("IC3 reported losses","reported fraud losses")} ×${(e[1]/100).toFixed(1)}${e[0]<x1?` (to ${e[0]})`:""}`};
-  const th=lines.filter(l=>!l.dash),cap=lines.find(l=>l.dash);$("#ixLead").textContent=`Since ${base}: ${th.map(mult).join(", ")}${cap?`. Defender workforce: ${mult(cap).replace("Cyber workforce ","")}`:""}.`;
-  $("#ixNote").textContent="Each series divided by its own 2019 value. Workforce is ISC2’s global estimate (2019 from trade-press coverage; methodology changed across editions). Year-to-date values are excluded.";
-  $("#ixTable").innerHTML=`<table><thead><tr><th>Year</th>${lines.map(l=>`<th class="n">${l.l}</th>`).join("")}</tr></thead><tbody>${Array.from({length:x1-x0+1},(_,k)=>x0+k).map(y=>`<tr><td>${y}</td>${lines.map(l=>{const p=l.P.find(q=>q[0]===y);return`<td class="n">${p?Math.round(p[1]):"—"}</td>`}).join("")}</tr>`).join("")}</tbody></table>`}
+  $("#ixLegend").innerHTML=lines.map(l=>`<span><i style="border-top:2px ${l.dash?"dashed":"solid"} ${l.c}"></i>${l.l}</span>`).join("")+(x1>xf?`<span><i style="border-top:2px dotted var(--ink-3)"></i>${x1} straight-line pace from year to date (estimate, hollow point)</span>`:"");
+  const mult=l=>{const e=l.P[l.P.length-1];return`${l.l.replace("IC3 reported losses","reported fraud losses")} ×${(e[1]/100).toFixed(1)}${e[0]<xf?` (to ${e[0]})`:""}`};
+  const th=lines.filter(l=>!l.dash),cap=lines.find(l=>l.dash),pcs=lines.filter(l=>l.pc);
+  $("#ixLead").textContent=`Since ${base}, through ${xf}: ${th.map(mult).join(", ")}${cap?`. Defender workforce: ${mult(cap).replace("Cyber workforce ","")}`:""}.`+(pcs.length?` ${x1} on pace: ${pcs.map(l=>`${l.l} ~×${(l.pc.v/100).toFixed(1)} (actuals to ${l.pc.asof})`).join(", ")}.`:"");
+  const noD=lines.filter(l=>!l.pc).map(l=>l.l);
+  $("#ixNote").textContent=`Each series divided by its own 2019 value. Solid lines are full-year reported values. ${x1>xf?`${x1}* is in progress: hollow points are a straight-line pace (year-to-date count ÷ share of the year elapsed at its as-of date), an estimate that ignores seasonality; ${noD.join(" and ")} ${noD.length>1?"have":"has"} no ${x1} data yet. `:""}Workforce is ISC2’s global estimate (2019 from trade-press coverage; methodology changed across editions).`;
+  $("#ixTable").innerHTML=`<table><thead><tr><th>Year</th>${lines.map(l=>`<th class="n">${l.l}</th>`).join("")}</tr></thead><tbody>${Array.from({length:x1-x0+1},(_,k)=>x0+k).map(y=>`<tr><td>${y}${y>xf?" (pace)":""}</td>${lines.map(l=>{const p=l.P.find(q=>q[0]===y);if(!p&&l.pc&&l.pc.yr===y)return`<td class="n">~${Math.round(l.pc.v)}</td>`;return`<td class="n">${p?Math.round(p[1]):"—"}</td>`}).join("")}</tr>`).join("")}</tbody></table>`}
 function snapVals(){const o={};for(const s of SERIES){const i=info(s.id);if(i)o[s.id]={L:i.L,v:i.v,py:i.py,ytd:i.ytd}}return o}
 function renderDelta(){let snap=store.get("hrzn.snapshot.v1",null);const now=snapVals(),today=new Date().toISOString().slice(0,10);
   if(!snap){snap={date:today,vals:now};store.set("hrzn.snapshot.v1",snap);$("#bfDelta").innerHTML=`<p class="tiny">Baseline saved today. Next time you open the brief, changes since ${today} will show here.</p>`;return}
