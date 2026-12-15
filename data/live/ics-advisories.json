@@ -1,7 +1,7 @@
 {
   "series": "ics-advisories",
   "asof": "2026-12-10",
-  "fetched": "2026-12-13T15:41Z",
+  "fetched": "2026-12-15T10:48Z",
   "source": "https://raw.githubusercontent.com/icsadvprj/ICS-Advisory-Project/main/ICS-CERT_ADV/CISA_ICS_ADV_Master.csv",
   "rows": 4145,
   "partial_year": 2026,

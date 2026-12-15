@@ -1,7 +1,7 @@
 {
   "series": "kev-added",
   "asof": "2026-12-11",
-  "fetched": "2026-12-13T15:41Z",
+  "fetched": "2026-12-15T10:48Z",
   "source": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
   "catalog_version": "2026.12.11",
   "total": 1826,
