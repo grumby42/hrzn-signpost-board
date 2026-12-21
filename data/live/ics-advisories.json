@@ -1,9 +1,9 @@
 {
   "series": "ics-advisories",
-  "asof": "2026-12-10",
-  "fetched": "2026-12-15T10:48Z",
+  "asof": "2026-12-17",
+  "fetched": "2026-12-21T21:40Z",
   "source": "https://raw.githubusercontent.com/icsadvprj/ICS-Advisory-Project/main/ICS-CERT_ADV/CISA_ICS_ADV_Master.csv",
-  "rows": 4145,
+  "rows": 4175,
   "partial_year": 2026,
   "values": {
     "2010": 17,
@@ -22,6 +22,6 @@
     "2023": 381,
     "2024": 423,
     "2025": 509,
-    "2026": 498
+    "2026": 528
   }
 }
