@@ -1,10 +1,10 @@
 {
   "series": "kev-added",
-  "asof": "2026-12-28",
-  "fetched": "2026-12-28T23:21Z",
+  "asof": "2026-12-31",
+  "fetched": "2027-01-01T23:00Z",
   "source": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
-  "catalog_version": "2026.12.28",
-  "total": 1870,
+  "catalog_version": "2026.12.31",
+  "total": 1883,
   "partial_year": 2026,
   "values": {
     "2021": 311,
@@ -12,6 +12,6 @@
     "2023": 187,
     "2024": 186,
     "2025": 245,
-    "2026": 386
+    "2026": 399
   }
 }
