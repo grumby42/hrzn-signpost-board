@@ -51,5 +51,5 @@ page = ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n
         "body{margin:0}[hidden]{display:none!important}</style>\n</head>\n<body>\n" + html + "\n</body>\n</html>\n")
 (ROOT / "index.html").write_text(page, encoding="utf-8")
 (ROOT / "dist").mkdir(exist_ok=True)
-(ROOT / "dist" / "artifact.html").write_text(html.replace('<button class="btn ghost" id="dlBtn" type="button">Download file</button>', ""), encoding="utf-8")  # viewer can't download  # body-only copy for Claude artifacts
+(ROOT / "dist" / "artifact.html").write_text(html.replace('<button class="btn ghost" id="dlBtn" type="button">Download file</button>', "").replace('    <a class="btn ghost" id="civicLink" href="civic-cyber-watch.html" style="margin-left:auto;align-self:center;text-decoration:none">Civic Cyber Watch →</a>\n', ""), encoding="utf-8")  # viewer can't download  # body-only copy for Claude artifacts
 print(f"{build_id}  shipped {shipped}  ·  {len(series)} series")

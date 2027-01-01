@@ -77,3 +77,13 @@ A separate auditor read every sentence on the board, in the data files and in th
 - **Analyst notes** under each chart are labeled "interpretation, not sourced data."
 - **Signpost states** (watching / moving / arrived) and **starter bets** are judgments for the owner to set; starter bets carry no probability until the owner adds one.
 - **Alert thresholds** were tuned by replaying the rules over 2006–2025 history (replayed over 124 series-years: the untuned defaults produced 47 High alerts, 0.38 per series-year, measured before the two IFR corrections; the tuned rules produce 20, 0.16 per series-year, on the corrected data). The year-to-date pace rule cannot be backtested because historical year-to-date data is not available.
+
+## Civic Cyber Watch (civic-cyber-watch.html), added 2027-01-01
+
+This page is held to a different standard from the main board and says so on the page.
+
+- **Event log.** Each entry links its source and is tagged official, wire, press, secondary or tracker. Entries were collected on 2027-01-01 from the linked pages. They have **not** had the independent re-verification pass described above.
+- **Primary or wire sourced:** Virginia Executive Order 27 (Governor's release); Reuters, 30 Dec 2026 (bank measures in China, Belgium, the Netherlands, Malta, India, Pakistan); Ouest-France (French tax portal closure).
+- **Secondary or tracker sourced, to confirm:** the Maryland, Missouri, Kansas and Wyoming orders; CISA alert details; Italy incident counts; the ISMG count of 18 institutions; all city and county rows.
+- **Future-cast.** Probabilities are analyst estimates with a resolve date and test. They are judgment, not sourced values, and are labelled that way.
+- **Open items** are listed in the page's Data checks panel.

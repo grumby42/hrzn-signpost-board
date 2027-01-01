@@ -79,5 +79,14 @@
   "what": "Jamming and spoofing reports keep rising and regulators mandate procedures or equipment for resilient navigation on routine flights.",
   "link": "https://www.easa.europa.eu/",
   "reviewed": "2026-10-20"
+ },
+ {
+  "id": "civic-disconnect",
+  "title": "Governments and banks disconnect services as a cyber defence",
+  "domain": "Cyber \u00b7 defense",
+  "state": "watching",
+  "what": "Precautionary shutdowns of public-facing digital services and state-level cyber emergency declarations become a repeated response, not a one-off. Virginia's Executive Order 27 (31 Dec 2026) declared a state of emergency over cyberattacks on state agencies. Tracked in detail on the Civic Cyber Watch page.",
+  "link": "https://www.governor.virginia.gov/newsroom/news-releases/2026/december-releases/name-1131771-en.html",
+  "reviewed": "2027-01-01"
  }
 ]

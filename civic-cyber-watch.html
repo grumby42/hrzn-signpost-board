@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HRZN Signpost Board · Civic Cyber Watch</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f7f9; --surface:#ffffff; --border:#e3e6eb; --text:#191919; --muted:#666666;
+  --s1:#257de0; --s2:#f47230; --grid:#eceef2;
+  --h0:#eef2f7; --h1:#b6d5f8; --h2:#84b9f3; --h3:#519ced; --h4:#257de0; --h5:#1757ac;
+  --good:#0aac23; --warn:#fbb315; --serious:#f18a59; --crit:#dc3c3d;
+  --pillbg:#f1f3f6;
+  --i1:#191919;--i2:#191919;--i3:#fff;--i4:#fff;--i5:#fff;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme:dark;
+    --bg:#111214; --surface:#191919; --border:#2d2f34; --text:#efefef; --muted:#9c9c9c;
+    --s1:#338ced; --s2:#e76624; --grid:#26282c;
+    --h0:#202226; --h1:#0e3d7e; --h2:#1757ac; --h3:#2370cd; --h4:#338ced; --h5:#84b9f3;
+    --pillbg:#24262a;
+  --i1:#fff;--i2:#fff;--i3:#fff;--i4:#fff;--i5:#191919;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#111214; --surface:#191919; --border:#2d2f34; --text:#efefef; --muted:#9c9c9c;
+  --s1:#338ced; --s2:#e76624; --grid:#26282c;
+  --h0:#202226; --h1:#0e3d7e; --h2:#1757ac; --h3:#2370cd; --h4:#338ced; --h5:#84b9f3;
+  --pillbg:#24262a;
+  --i1:#fff;--i2:#fff;--i3:#fff;--i4:#fff;--i5:#191919;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+h1{font-size:20px;margin:0}
+.sub{color:var(--muted);font-size:12px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:12px;padding:6px 10px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--text);color:var(--surface)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 2px}
+.card .note{color:var(--muted);font-size:12px;margin:0 0 10px}
+.summary{font-size:15px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--pillbg);color:var(--muted);margin-left:6px;white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px}
+.tile .n{font-size:26px;font-weight:650;letter-spacing:-.01em}
+.tile .l{font-size:12px;font-weight:600}
+.tile .b{font-size:11px;color:var(--muted);margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{font-size:11px;font-weight:600;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--pillbg);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.bar{height:8px;border-radius:4px;background:var(--grid);position:relative;min-width:90px}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--s1)}
+.bar>i.o{background:var(--s2)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:8px;border-radius:3px;display:inline-block}
+svg text{font:11px system-ui,sans-serif;fill:var(--muted)}
+svg text.lab{fill:var(--text)}
+.hm td{vertical-align:middle;text-align:center;padding:0;border:2px solid var(--surface);height:34px;min-width:64px;font-weight:600}
+.hm th.r{text-align:left}
+.fc{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:6px 14px;padding:10px 0;border-bottom:1px solid var(--grid)}
+.fc:last-child{border-bottom:0}
+.fc .q{font-weight:600}
+.fc .why{font-size:12px;color:var(--muted);grid-column:1/-1}
+.fc .p{text-align:right;font-size:12px}
+.fc .p b{font-size:18px}
+a{color:inherit}
+.src a{margin-right:6px;font-size:11px;color:var(--muted)}
+footer{color:var(--muted);font-size:11px;padding:6px 2px 24px}
+body.present .chrome{display:none}
+body.present .wrap{max-width:1400px}
+body.present{font-size:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <h1>Civic Cyber Watch <span class="tag">HRZN Signpost Board · file 2</span></h1>
+    <div class="sub">City, state and country cyber events and the responses to them · data as of <b id="asof"></b> · viewed <span id="now"></span></div>
+  </div>
+  <div class="btns">
+    <a href="./index.html"><button type="button">← Signpost Board</button></a>
+    <button id="bPresent" aria-pressed="false">Present</button>
+    <button id="bTheme">Light / dark</button>
+  </div>
+</header>
+
+<div class="card summary" id="summary"></div>
+
+<div class="tiles" id="tiles"></div>
+
+<div class="card">
+  <h2>Shutdown and emergency windows</h2>
+  <p class="note">Each bar is a stated window. The vertical line is today on your device. Bars ending with an arrow run past the chart or have no stated end.</p>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--s1)"></i>Precautionary shutdown or restriction</span>
+    <span><i class="sw" style="background:var(--s2)"></i>Emergency declaration (US state)</span>
+  </div>
+  <div class="scroll"><div id="gantt" style="min-width:760px"></div></div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>Where the responses cluster</h2>
+    <p class="note">Count of entries in this board's event log by tier and response type. One entry can count in more than one column. This is a log count, not a census.</p>
+    <div class="scroll"><table class="hm" id="heat"></table></div>
+  </div>
+  <div class="card">
+    <h2>Emergency clocks</h2>
+    <p class="note">Share of each stated window that has elapsed as of today.</p>
+    <div id="clocks"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Claim check: the "shutdowns are beginning" post</h2>
+  <p class="note">What the circulating post says against what the reporting in the source list shows.</p>
+  <div class="scroll"><table id="claims"></table></div>
+</div>
+
+<div class="card">
+  <h2>Future-cast <span class="tag">judgment, not fact</span></h2>
+  <p class="note">Probabilities are analyst estimates made on the build date from the events logged here. Each has a resolve date and a test so it can be scored later. They are not sourced figures.</p>
+  <div id="forecasts"></div>
+</div>
+
+<div class="card">
+  <h2>Event log</h2>
+  <p class="note">Filter by tier. This table is the data behind every chart above.</p>
+  <div class="btns" id="filters" style="margin-bottom:8px"></div>
+  <div class="scroll"><table id="log"></table></div>
+</div>
+
+<div class="card chrome">
+  <h2>Data checks</h2>
+  <p class="note">Every source used, its type, and what is still unverified.</p>
+  <div class="scroll"><table id="checks"></table></div>
+  <div id="open" style="margin-top:10px"></div>
+</div>
+
+<footer>
+  Build <span id="build"></span> · stamped <span id="stamp"></span> · AI-assisted build; sources listed above; no figures invented. Forecasts are labelled estimates.
+</footer>
+</div>
+
+<script>
+/* ============ EDIT THIS BLOCK TO UPDATE THE BOARD ============ */
+const BUILD = "HRZN-20270101-2259Z";
+const STAMP = "2027-01-01 22:59 UTC";
+const ASOF  = "2027-01-01";
+
+// type: official | wire | press | secondary | tracker
+const SRC = {
+  vagov:{n:"Governor of Virginia, EO 27 release",t:"official",u:"https://www.governor.virginia.gov/newsroom/news-releases/2026/december-releases/name-1131771-en.html"},
+  fox5:{n:"FOX 5 DC",t:"press",u:"https://www.fox5dc.com/news/virginia-declares-state-of-emergency-escalating-cyberattacks"},
+  techbag:{n:"The Tech Bag, five-state comparison (cites each state's order)",t:"secondary",u:"https://www.thetechbag.com/blog/virginia-fifth-state-cyber-emergency-december"},
+  secure:{n:"Secure.com, Virginia timeline",t:"secondary",u:"https://www.secure.com/news/virginia-cyber-emergency"},
+  reuters:{n:"Reuters, 30 Dec (via Yahoo Finance)",t:"wire",u:"https://ca.finance.yahoo.com/news/banks-tighten-cyber-defences-amid-141615396.html"},
+  ouest:{n:"Ouest-France",t:"press",u:"https://ouest-france.fr/societe/cyberattaque/cyberattaque-le-site-des-impots-ferme-de-maniere-preventive-jusquau-4-janvier-1c771904-050b-11f2-9efb-48a3d252f214"},
+  bu:{n:"Business Upturn, France Titres",t:"secondary",u:"https://businessupturn.com/technology/cyber-security/france-takes-its-passport-and-id-agency-offline-and-shuts-its-tax-portal-until-january-4-after-a-run-of-attacks/"},
+  crime:{n:"Crimesite, French wave summary",t:"secondary",u:"https://crimesite.com/en/fr/vague-de-cyberattaques-contre-les-services-publics-francais-crise-au-sommet-de-l-67936624"},
+  gizmo:{n:"GizmoTimes, CSE statement (cites Il Sole 24 Ore Radiocor)",t:"secondary",u:"https://www.gizmotimes.com/news/italy-cse-banking-services-cyberattack-new-year-shutdown/61722"},
+  spazio:{n:"Spaziocrypto, CSE network size",t:"secondary",u:"https://en.spaziocrypto.com/banks/italian-banks-offline-january-4-cse-cyberattack/"},
+  partit:{n:"Particle, Italy incident counts",t:"secondary",u:"https://particle.news/story/italian-banking-consortium-cuts-online-access-for-millions-until-january-4"},
+  qaz:{n:"Qazinform, government holiday shutdowns",t:"press",u:"https://qazinform.com/news/digital-lockdown-governments-restrict-online-services-over-christmas-amid-fears-of-ai-powered-cyberattacks-e7252a"},
+  gaze:{n:"GazeWire, two Swiss cantons",t:"secondary",u:"https://gazewire.com/technology-innovation/cybersecurity/australia-switzerland-japan-take-online-services-offline-over-holiday-cyber-risk"},
+  ismg:{n:"CISO Consulting, ISMG briefing count",t:"secondary",u:"https://ciso.com.sa/news/financial-institutions-worldwide-take-digital-channels-offline-to-contain-cyber-threats"},
+  caixin:{n:"Unbiased Headlines (cites Caixin Global)",t:"secondary",u:"https://unbiasedheadlines.com/article/ai-linked-cyberattack-wave-keeps-banks-offline-in-europe-and-asia-as-chinese"},
+  cisa:{n:"ExecutiveGov, CISA alert on agentic frameworks",t:"press",u:"https://www.executivegov.com/articles/cisa-ai-driven-cyberattacks-agentic-offensive-frameworks"},
+  csa:{n:"Cloud Security Alliance research note, 26 Dec",t:"secondary",u:"https://labs.cloudsecurityalliance.org/wp-content/uploads/2026/12/CSA_research_note_enisa_csirts_europol_joint_statement_20261226-csa-styled.pdf"},
+  sting:{n:"Stingrai timeline (cites Maryland governor, Kansas Dept. of Labor)",t:"secondary",u:"https://www.stingrai.io/blog/recent-cyber-attacks-2026"},
+  gos:{n:"Global Oil Shock explainer (cites Kansas proclamation)",t:"secondary",u:"https://globaloilshock.com/en/ai-security/"},
+  newswav:{n:"Newswav (cites Liberty Times)",t:"secondary",u:"https://newswav.com/article/biggest-cyberattacks-of-2026-from-a-6-3b-crypto-heist-to-ai-raids-A2701_p4nrhi"},
+  cat:{n:"Cyber Attack Tracker, December list",t:"tracker",u:"https://cyberattacktracker.com/cyberattacks/2026-12/"},
+  hack:{n:"HackTracking, December list",t:"tracker",u:"https://hacktracking.com/month/2026-12/"},
+  sect:{n:"16sectors, US 2026 list",t:"tracker",u:"https://www.16sectors.org/lists/country/united-states/2026"}
+};
+
+// tier: city | state | nation | finance | null (context only, not counted in the heatmap)
+// k (response types): attack | shutdown | emergency | guard | manual | alert
+const EVENTS = [
+ {d:"2026-11-30",tier:"nation",k:["alert"],p:"United States",x:"CISA warns that attackers are using AI-driven 'agentic offensive frameworks' against federal, state and local government and critical infrastructure; names five tools.",s:["cisa"]},
+ {d:"2026-12-04",tier:"state",k:["attack"],p:"United States, multiple states",x:"Attacks on state unemployment systems begin; the Kansas proclamation says more than 30 states were affected.",s:["gos"]},
+ {d:"2026-12-08",tier:null,k:[],p:"Global",x:"Microsoft patches a CVSS 9.8 ASP.NET / .NET Framework flaw that researchers call NemesIIS.",s:["csa"]},
+ {d:"2026-12-09",tier:null,k:[],p:"Global",x:"Exploitation of that flaw seen in the wild, one day after the patch; CISA adds it to its Known Exploited Vulnerabilities catalog.",s:["csa"]},
+ {d:"2026-12-09",tier:"nation",k:["attack"],p:"Taiwan",x:"At least 60 government websites attacked within 48 hours of the patch, per Liberty Times.",s:["newswav"]},
+ {d:"2026-12-11",tier:"state",k:["emergency","guard","attack"],p:"Maryland, US",x:"State of emergency declared; National Guard called up. Unemployment system BEACON offline since 8 Dec.",s:["techbag","sting"]},
+ {d:"2026-12-11",tier:"city",k:["attack"],p:"Alamogordo, New Mexico",x:"City says ransomware forced all major systems offline.",s:["sect"]},
+ {d:"2026-12-13",tier:"city",k:["attack","manual"],p:"Omaha and Douglas County, Nebraska",x:"Cyberattack knocks out shared systems; offices close and police work on paper.",s:["cat"]},
+ {d:"2026-12-14",tier:"city",k:["attack","shutdown"],p:"West Kelowna, British Columbia",x:"City shuts online services after what it called a sophisticated AI-led attack on web and application servers.",s:["cat"]},
+ {d:"2026-12-15",tier:"state",k:["emergency"],p:"Missouri, US",x:"Emergency order citing blocked attacks and an imminent threat; no breach reported.",s:["techbag"]},
+ {d:"2026-12-15",tier:"state",k:["guard"],p:"Virginia, US",x:"Commonwealth Readiness Complex opened and a National Guard cyber team sent in after attacks on unemployment systems and eight systems at four agencies and a vendor.",s:["secure"]},
+ {d:"2026-12-19",tier:"city",k:["attack"],p:"Erie County, New York",x:"County network hit; county executive describes an AI cyberattack with significant damage avoided.",s:["hack"]},
+ {d:"2026-12-20",tier:"city",k:["attack","shutdown"],p:"Ridgewood, New Jersey",x:"Village reports a 'cyber event' and shuts its municipal network as a precaution.",s:["hack"]},
+ {d:"2026-12-21",tier:"state",k:["emergency","attack"],p:"Kansas, US",x:"Emergency declared over the unemployment insurance system; the state labor department says AI was used in the break-in.",s:["techbag","sting"]},
+ {d:"2026-12-22",tier:"state",k:["shutdown"],p:"Basel-Stadt, Switzerland",x:"Canton restricts access to public online services from abroad, expected until 4 Jan.",s:["qaz"]},
+ {d:"2026-12-23",tier:"nation",k:["shutdown"],p:"Australia (ASIC)",x:"Corporate regulator suspends online registers and portals on signals-directorate advice, until 9 a.m. 4 Jan.",s:["qaz"]},
+ {d:"2026-12-24",tier:"nation",k:["shutdown"],p:"Australia (Taxation Office)",x:"Some systems offline 24 Dec to 4 Jan.",s:["qaz"]},
+ {d:"2026-12-24",tier:"nation",k:["shutdown"],p:"France (CNRS)",x:"About 20 nonessential applications taken offline until 4 Jan.",s:["qaz"]},
+ {d:"2026-12-24",tier:"nation",k:["alert"],p:"Malaysia",x:"National cyber threat level raised from Moderate to Caution.",s:["qaz"]},
+ {d:"2026-12-24",tier:"nation",k:["attack"],p:"France (DGFiP)",x:"Cadastral plan consultation service hacked overnight 23 to 24 Dec.",s:["crime"]},
+ {d:"2026-12-24",tier:"finance",k:["attack"],p:"China",x:"Hackers hit settlement accounts tied to more than 50 third-party payment firms, per Caixin.",s:["caixin"]},
+ {d:"2026-12-24",tier:"state",k:["attack"],p:"Virginia, US",x:"Attacks on 24 and 25 Dec reach Department of Social Services systems and the vendor hosting Go Outdoors Virginia.",s:["vagov","techbag"]},
+ {d:"2026-12-25",tier:"finance",k:["attack"],p:"Italy (CSE)",x:"Cyberattack on the shared banking IT provider over the Christmas period.",s:["gizmo"]},
+ {d:"2026-12-25",tier:"city",k:["attack"],p:"La Ciotat, France",x:"City cyberattack under investigation; attackers claim 11 GB.",s:["cat"]},
+ {d:"2026-12-27",tier:"city",k:["attack"],p:"Lausanne, Switzerland",x:"City website offline after a cyberattack.",s:["cat"]},
+ {d:"2026-12-28",tier:"state",k:["emergency","attack"],p:"Wyoming, US",x:"Emergency order with no end date; state web servers attacked 20 and 25 Dec and some personal data taken.",s:["techbag"]},
+ {d:"2026-12-28",tier:"nation",k:["shutdown"],p:"Japan (PMDA, JICA)",x:"Medicines regulator reporting system and the JICA PARTNER site suspended until 4 Jan.",s:["qaz"]},
+ {d:"2026-12-28",tier:"city",k:["attack"],p:"Shawnee, Oklahoma",x:"City ransomware attack under investigation.",s:["cat"]},
+ {d:"2026-12-30",tier:"finance",k:["shutdown","attack"],p:"Belgium, Netherlands, Malta",x:"Some Belgian and Dutch banks restrict online access for a second day; Bank of Valletta partly restores service after a suspected attack.",s:["reuters"]},
+ {d:"2026-12-30",tier:"finance",k:["manual"],p:"China",x:"Biggest banks reinstate manual checks on corporate payments and tighten scrutiny of third-party systems.",s:["reuters"]},
+ {d:"2026-12-30",tier:"finance",k:["alert"],p:"India, Pakistan",x:"India's central bank asks banks to simulate attack and fraud scenarios; Pakistan's warns of disruption from security patching.",s:["reuters"]},
+ {d:"2026-12-30",tier:"nation",k:["attack","shutdown"],p:"France (France Titres)",x:"Security incident detected at the ID, passport and licence agency; personal data appears compromised and the site is taken offline.",s:["bu"]},
+ {d:"2026-12-31",tier:"nation",k:["shutdown"],p:"France (DGFiP)",x:"Tax portal impots.gouv.fr and all internet-facing applications closed as a preventive measure until the morning of 4 Jan.",s:["ouest"]},
+ {d:"2026-12-31",tier:"finance",k:["shutdown"],p:"Italy (CSE)",x:"Online and mobile banking suspended for more than 200 client institutions, 6 p.m. 31 Dec to 7 a.m. 4 Jan.",s:["gizmo"]},
+ {d:"2026-12-31",tier:"state",k:["emergency","guard"],p:"Virginia, US",x:"Executive Order 27: 45-day state of emergency, National Guard to State Active Duty, up to $12 million.",s:["vagov","fox5"]}
+];
+
+// type: shutdown | emergency ; e:null means no stated end
+const WINDOWS = [
+ {n:"Basel-Stadt (CH)",type:"shutdown",s:"2026-12-22",e:"2027-01-04"},
+ {n:"ASIC (AU)",type:"shutdown",s:"2026-12-23",e:"2027-01-04"},
+ {n:"Taxation Office, part (AU)",type:"shutdown",s:"2026-12-24",e:"2027-01-04"},
+ {n:"CNRS apps (FR)",type:"shutdown",s:"2026-12-24",e:"2027-01-04"},
+ {n:"PMDA and JICA (JP)",type:"shutdown",s:"2026-12-28",e:"2027-01-04"},
+ {n:"Tax portal DGFiP (FR)",type:"shutdown",s:"2026-12-31",e:"2027-01-04"},
+ {n:"CSE online banking (IT)",type:"shutdown",s:"2026-12-31",e:"2027-01-04"},
+ {n:"Maryland",type:"emergency",s:"2026-12-11",e:"2027-01-10"},
+ {n:"Missouri",type:"emergency",s:"2026-12-15",e:"2027-03-31"},
+ {n:"Kansas",type:"emergency",s:"2026-12-21",e:"2027-01-05"},
+ {n:"Wyoming",type:"emergency",s:"2026-12-28",e:null},
+ {n:"Virginia",type:"emergency",s:"2026-12-31",e:"2027-02-14"}
+];
+
+const TILES = [
+ {n:"5",l:"US states with a new cyber emergency in December",b:"Maryland, Missouri, Kansas, Wyoming, Virginia. Louisiana's renewal since 2019 not counted.",s:"techbag"},
+ {n:"1 day",l:"Patch to exploitation",b:"ASP.NET flaw patched 8 Dec, exploited in the wild 9 Dec.",s:"csa"},
+ {n:"30+",l:"US states hit by unemployment-system attacks",b:"Figure from the Kansas emergency proclamation.",s:"gos"},
+ {n:"18",l:"Financial institutions that shut online services in December",b:"In at least 15 countries, per an ISMG briefing. 15 reported an attack or suspicious activity.",s:"ismg"},
+ {n:"1,422",l:"Italy confirmed-impact incidents, Oct to 28 Dec",b:"Against 137 a year earlier, about 10 times higher. Secondary report of national figures.",s:"partit"},
+ {n:"$12M",l:"Virginia emergency funding ceiling",b:"45-day order, 31 Dec to 14 Feb.",s:"vagov"}
+];
+
+// v: ok | nuance | partial
+const CLAIMS = [
+ {c:"France: tax authority's digital services closed until January 4",v:"nuance",r:"Confirmed. The closure is preventive; no intrusion into the tax portal itself has been reported. The confirmed breach is at France Titres, a different agency.",s:["ouest","bu"]},
+ {c:"Italy: online banking suspended at more than 200 institutions until January 4",v:"nuance",r:"Confirmed. It is one shared IT provider, CSE, switching off its clients' online channels after a Christmas attack. Card payments are expected to continue.",s:["gizmo","spazio"]},
+ {c:"United States: state of emergency in Virginia, National Guard mobilized",v:"nuance",r:"Confirmed by the Governor's office. The Guard activation is cyber personnel on State Active Duty. Virginia is the fifth state to declare in December.",s:["vagov","techbag"]},
+ {c:"Australia: financial regulator's digital services suspended until January 4",v:"nuance",r:"Confirmed, but not new: ASIC, the corporate regulator, has been offline since 23 Dec.",s:["qaz"]},
+ {c:"Switzerland: access restrictions in two cantons",v:"partial",r:"Basel-Stadt is confirmed by name, restricting access from abroad since 22 Dec. A second canton is reported but not named in the sources read.",s:["qaz","gaze"]},
+ {c:"China: return to manual checks on certain bank payments",v:"ok",r:"Confirmed by Reuters: biggest banks reinstating manual checks on corporate payments.",s:["reuters"]},
+ {c:"No common origin has been established",v:"nuance",r:"Accurate on attribution. There is a common enabler: CISA says commodity AI attack frameworks are speeding up exploitation of known flaws, and a .NET flaw was exploited a day after its patch.",s:["cisa","csa"]},
+ {c:"'The shutdowns are beginning'",v:"partial",r:"Several began 22 to 28 Dec. Most are time-boxed holiday windows ending 4 Jan, so the real test is whether they reopen on schedule.",s:["qaz","gizmo","ouest"]}
+];
+
+// p = analyst estimate in percent. by = resolve date.
+const FORECASTS = [
+ {q:"The three largest time-boxed closures (French tax portal, CSE banking, ASIC) all reopen by 8 Jan",p:70,by:"2027-01-08",why:"Each was announced with a fixed end and framed as maintenance. Staffing returns on 4 Jan. Risk: a fresh incident during the window.",test:"All three publicly restored by end of 8 Jan."},
+ {q:"At least one of them returns late or with reduced function (geo-blocking, limited features)",p:55,by:"2027-01-08",why:"Basel-Stadt already uses access-from-abroad limits, and one outlet already reported 5 Jan for France.",test:"Official notice of delay or restricted reopening."},
+ {q:"A sixth US state issues a new cyber emergency declaration by 31 Jan",p:65,by:"2027-01-31",why:"Five declared in 21 days, and more than 30 states were reported hit by the unemployment-system attacks. Declarations also unlock procurement and Guard help.",test:"New executive order or proclamation, renewals excluded."},
+ {q:"Maryland or Kansas extends its emergency past the stated end",p:60,by:"2027-01-10",why:"Kansas ends 5 Jan 'unless extended' and Maryland's system was still offline when last reported.",test:"Extension order published."},
+ {q:"A US city or county declares its own cyber emergency by 28 Feb",p:55,by:"2027-02-28",why:"City and county incidents in the log are frequent and several involved full shutdowns or paper fallback.",test:"Local emergency declaration citing a cyber incident."},
+ {q:"A government or regulator announces a planned precautionary shutdown for another holiday period by 31 Mar",p:45,by:"2027-03-31",why:"Regulators in four countries publicly backed precautionary shutdowns, which makes the tactic repeatable. Easter falls on 28 Mar.",test:"Advance notice of a scheduled security closure."},
+ {q:"Officials publicly attribute the December wave to a single actor by 31 Mar",p:15,by:"2027-03-31",why:"CISA describes widely available frameworks exploiting known flaws, which points to many actors, not one.",test:"Government attribution statement naming one actor for the wave."}
+];
+
+const OPEN = [
+ "Name the second Swiss canton (reported, not named in sources read).",
+ "CSE client count: 'more than 200' in most reports, 223 in one citing the CEO.",
+ "French tax portal reopening: 4 Jan per DGFiP, 5 Jan per one outlet.",
+ "City and county rows rest on tracker listings; confirm each against a local or official source.",
+ "Replace secondary sources with the primary state orders (MD, MO, KS, WY) and the CISA alert itself."
+];
+/* ============ END OF EDIT BLOCK ============ */
+
+const $=id=>document.getElementById(id);
+const D=s=>new Date(s+"T00:00:00Z");
+const fmt=s=>D(s).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
+const today=new Date();
+const TIER={city:"City / county",state:"State / canton",nation:"National",finance:"Financial sector"};
+const KIND={attack:"Confirmed attack",shutdown:"Precautionary shutdown",emergency:"Emergency declared",guard:"Guard activated",manual:"Manual fallback",alert:"Alert or warning"};
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const srcLinks=a=>'<span class="src">'+a.map(k=>`<a href="${SRC[k].u}" target="_blank" rel="noopener" title="${esc(SRC[k].n)}">${esc(SRC[k].n.split(",")[0])}</a>`).join("")+"</span>";
+
+$("build").textContent=BUILD; $("stamp").textContent=STAMP; $("asof").textContent=fmt(ASOF)+" 2027";
+$("now").textContent=today.toISOString().slice(0,16).replace("T"," ")+" UTC";
+
+/* summary */
+(function(){
+  const nShut=WINDOWS.filter(w=>w.type==="shutdown").length, nEm=WINDOWS.filter(w=>w.type==="emergency").length;
+  const jan4=WINDOWS.filter(w=>w.e==="2027-01-04").length;
+  $("summary").innerHTML=`<b>Summary.</b> ${nEm} US states are under new cyber emergency orders and ${nShut} logged shutdowns are precautionary and time-boxed, so the story is defenders choosing to disconnect, not systems being knocked out. ${jan4} of those windows end on 4 Jan, which makes that morning the first real signpost.`;
+})();
+
+/* tiles */
+$("tiles").innerHTML=TILES.map(t=>`<div class="tile"><div class="n">${t.n}</div><div class="l">${esc(t.l)}</div><div class="b">${esc(t.b)} ${srcLinks([t.s])}</div></div>`).join("");
+
+/* gantt */
+(function(){
+  const x0=D("2026-12-08"), x1=D("2027-01-18"), W=980, L=190, R=24, rowH=24, top=26;
+  const H=top+WINDOWS.length*rowH+10, span=x1-x0, X=d=>L+(W-L-R)*Math.min(1,Math.max(0,(d-x0)/span));
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Shutdown and emergency windows">`;
+  for(let t=new Date(x0);t<=x1;t=new Date(+t+7*864e5)){
+    const x=X(t); s+=`<line x1="${x}" x2="${x}" y1="${top-6}" y2="${H-6}" stroke="var(--grid)"/><text x="${x}" y="12" text-anchor="middle">${t.toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"})}</text>`;
+  }
+  WINDOWS.forEach((w,i)=>{
+    const y=top+i*rowH, a=X(D(w.s)), open=!w.e||D(w.e)>x1, b=open?X(x1):X(D(w.e));
+    const col=w.type==="shutdown"?"var(--s1)":"var(--s2)";
+    const tip=`${w.n}: ${fmt(w.s)} to ${w.e?fmt(w.e):"no stated end"}`;
+    s+=`<text class="lab" x="${L-10}" y="${y+13}" text-anchor="end">${esc(w.n)}</text>`;
+    s+=`<g><title>${esc(tip)}</title><rect x="${a}" y="${y+3}" width="${Math.max(4,b-a)}" height="14" rx="4" fill="${col}"/>`;
+    if(open) s+=`<path d="M${b-1} ${y+3} l9 7 l-9 7z" fill="${col}"/>`;
+    s+=`</g>`;
+    const lab=w.e?("to "+fmt(w.e)):"no end date";
+    if(open) s+=`<text x="${b-8}" y="${y+14}" text-anchor="end" style="fill:#fff">${lab}</text>`;
+    else s+=`<text x="${b+6}" y="${y+14}">${lab}</text>`;
+  });
+  if(today>=x0&&today<=x1){const x=X(today); s+=`<line x1="${x}" x2="${x}" y1="${top-8}" y2="${H-4}" stroke="var(--text)" stroke-width="2" stroke-dasharray="4 3"/><text class="lab" x="${x+4}" y="${top-10}">today</text>`;}
+  $("gantt").innerHTML=s+"</svg>";
+})();
+
+/* heatmap */
+(function(){
+  const tiers=Object.keys(TIER), kinds=Object.keys(KIND), c={}; let max=0;
+  EVENTS.forEach(e=>{if(!e.tier)return; e.k.forEach(k=>{const key=e.tier+"|"+k; c[key]=(c[key]||0)+1; max=Math.max(max,c[key]);});});
+  const shade=v=>v===0?"var(--h0)":["var(--h1)","var(--h2)","var(--h3)","var(--h4)","var(--h5)"][Math.min(4,Math.ceil(v/max*5)-1)];
+  let h="<tr><th></th>"+kinds.map(k=>`<th>${KIND[k]}</th>`).join("")+"</tr>";
+  tiers.forEach(t=>{h+=`<tr><th class="r">${TIER[t]}</th>`+kinds.map(k=>{const v=c[t+"|"+k]||0; const lvl=v===0?0:Math.ceil(v/max*5);
+    const ink=v===0?"var(--muted)":`var(--i${lvl})`;
+    return `<td style="background:${shade(v)};color:${ink}" title="${TIER[t]}, ${KIND[k]}: ${v}">${v||"·"}</td>`;}).join("")+"</tr>";});
+  $("heat").innerHTML=h;
+})();
+
+/* clocks */
+$("clocks").innerHTML=WINDOWS.filter(w=>w.type==="emergency").map(w=>{
+  if(!w.e) return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><b>${w.n}</b><span class="sub">from ${fmt(w.s)}, no end date</span></div><div class="bar"><i class="o" style="width:100%;opacity:.35"></i></div></div>`;
+  const tot=D(w.e)-D(w.s), el=Math.min(tot,Math.max(0,today-D(w.s))), pc=Math.round(el/tot*100), left=Math.max(0,Math.ceil((D(w.e)-today)/864e5));
+  return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><b>${w.n}</b><span class="sub">${pc}% elapsed · ${left} days left · ends ${fmt(w.e)}</span></div><div class="bar"><i class="o" style="width:${pc}%"></i></div></div>`;
+}).join("");
+
+/* claims */
+(function(){
+  const V={ok:["var(--good)","✓ Confirmed"],nuance:["var(--warn)","◐ Confirmed, with context"],partial:["var(--serious)","◔ Partly supported"]};
+  $("claims").innerHTML="<tr><th>Post says</th><th>Verdict</th><th>Reporting shows</th></tr>"+CLAIMS.map(c=>
+   `<tr><td style="min-width:200px"><b>${esc(c.c)}</b></td><td><span class="pill"><i class="dot" style="background:${V[c.v][0]}"></i>${V[c.v][1]}</span></td><td>${esc(c.r)}<br>${srcLinks(c.s)}</td></tr>`).join("");
+})();
+
+/* forecasts */
+$("forecasts").innerHTML=FORECASTS.map(f=>{
+  const left=Math.ceil((D(f.by)-today)/864e5);
+  return `<div class="fc"><div class="q">${esc(f.q)}</div><div class="p"><b>${f.p}%</b> estimate<div class="bar" style="margin-top:4px"><i style="width:${f.p}%"></i></div></div>
+  <div class="why">${esc(f.why)} <b>Test:</b> ${esc(f.test)} <span class="tag">${left>=0?("resolves "+fmt(f.by)+", "+left+" days"):"due "+fmt(f.by)+", score it"}</span></div></div>`;
+}).join("");
+
+/* log + filters */
+(function(){
+  let cur="all";
+  const draw=()=>{
+    const rows=EVENTS.filter(e=>cur==="all"||e.tier===cur).slice().sort((a,b)=>a.d<b.d?1:-1);
+    $("log").innerHTML="<tr><th>Date</th><th>Tier</th><th>Place</th><th>What happened</th><th>Response type</th><th>Source</th></tr>"+rows.map(e=>
+     `<tr><td style="white-space:nowrap">${fmt(e.d)}</td><td>${e.tier?TIER[e.tier]:"Context"}</td><td><b>${esc(e.p)}</b></td><td>${esc(e.x)}</td><td>${e.k.map(k=>`<span class="pill">${KIND[k]}</span>`).join(" ")}</td><td>${srcLinks(e.s)} <span class="tag">${e.s.map(k=>SRC[k].t).filter((v,i,a)=>a.indexOf(v)===i).join(", ")}</span></td></tr>`).join("");
+    [...$("filters").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===cur));
+  };
+  $("filters").innerHTML=[["all","All"],...Object.entries(TIER)].map(([k,v])=>`<button data-t="${k}">${v}</button>`).join("");
+  $("filters").onclick=e=>{if(e.target.dataset.t){cur=e.target.dataset.t;draw();}};
+  draw();
+})();
+
+/* data checks */
+(function(){
+  const used={}; EVENTS.forEach(e=>e.s.forEach(k=>used[k]=(used[k]||0)+1)); CLAIMS.forEach(c=>c.s.forEach(k=>used[k]=used[k]||0)); TILES.forEach(t=>used[t.s]=used[t.s]||0);
+  const P={official:["var(--good)","✓ Primary"],wire:["var(--good)","✓ Wire"],press:["var(--warn)","◐ Press"],secondary:["var(--serious)","◔ Secondary, verify"],tracker:["var(--serious)","◔ Tracker, verify"]};
+  $("checks").innerHTML="<tr><th>Source</th><th>Status</th><th>Log entries</th></tr>"+Object.keys(SRC).filter(k=>k in used).map(k=>
+   `<tr><td><a href="${SRC[k].u}" target="_blank" rel="noopener">${esc(SRC[k].n)}</a></td><td><span class="pill"><i class="dot" style="background:${P[SRC[k].t][0]}"></i>${P[SRC[k].t][1]}</span></td><td>${used[k]}</td></tr>`).join("");
+  $("open").innerHTML="<b>Open items</b><ol style='margin:6px 0 0;padding-left:20px'>"+OPEN.map(o=>`<li>${esc(o)}</li>`).join("")+"</ol>";
+})();
+
+/* controls */
+$("bPresent").onclick=e=>{const on=document.body.classList.toggle("present"); e.target.setAttribute("aria-pressed",on); e.target.textContent=on?"Exit present":"Present";};
+$("bTheme").onclick=()=>{const r=document.documentElement, d=r.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"); r.dataset.theme=d==="dark"?"light":"dark";};
+</script>
+</body>
+</html>
