@@ -35,3 +35,15 @@ Official orders and releases (governors, national cyber agencies, regulators), t
 - `LINKS`: add a victim-to-factor link whenever a source names a shared vendor, software flaw or attack tool. Add a new entry to `FACTORS` when a new one appears. Never infer a link.
 - `ind` on private-sector events: set the industry so the weekly trend chart can place the event.
 - `sig` on each `INDUSTRY` row: set a flag to 1 only when a logged source shows it.
+
+## Recovery Clock (recovery-clock.html)
+
+Each week, for every case in `CASES`:
+
+- **Open cases (`status:"down"`):** look for the organisation's own latest statement. If service is back, set `end` and `status` ("restored", or "partial" if only a named part is back). If still down, move `asof` to the date of the newest report you opened. Never move `asof` without a dated source.
+- **Planned cases:** confirm whether the reopening happened on the announced date. If it did, set `status:"restored"`; if it slipped, correct `end` or mark it "down" with the new `asof`.
+- **Grades:** raise a case to A when you have opened the organisation's own or an official statement for its dates. Lower nothing without saying why in the final message.
+- **New cases:** add only with a sourced start date. Record what ran by hand in `hand` exactly as the source describes it, or `state:"ns"`.
+- **Conflicts:** when two sources disagree on a date, keep both in `what` and list the conflict under `OPEN`.
+- **HELP:** add responder-capacity facts (retainers, backlogs, Guard or mutual-aid deployments, vendor surge support) with a source key.
+- Rewrite `WEEKLY` (what changed; clocks to watch), update `OPEN`, set `ASOF`, `BUILD` and `STAMP`.

@@ -118,6 +118,7 @@ body.present{font-size:16px}
   </div>
   <div class="btns">
     <a href="./index.html"><button type="button">← Signpost Board</button></a>
+    <a href="./recovery-clock.html"><button type="button">Recovery Clock →</button></a>
     <button id="bPresent" aria-pressed="false">Present</button>
     <button id="bTheme">Light / dark</button>
   </div>
@@ -229,8 +230,8 @@ body.present{font-size:16px}
 
 <script>
 /* ============ EDIT THIS BLOCK TO UPDATE THE BOARD ============ */
-const BUILD = "HRZN-20270101-2331Z";
-const STAMP = "2027-01-01 23:31 UTC";
+const BUILD = "HRZN-20270101-2338Z";
+const STAMP = "2027-01-01 23:38 UTC";
 const ASOF  = "2027-01-01";
 
 // Rewritten by the weekly update. Keep each list to five lines or fewer.
@@ -294,6 +295,7 @@ const SRC = {
   deloitte:{n:"Deloitte, CRA dates",t:"secondary",u:"https://www.deloitte.com/be/en/services/consulting/research/cyber-resilience-act.html"},
   cyble:{n:"Cyble, Europe 2027 compliance",t:"secondary",u:"https://cyble.com/blog/europe-2027-cyber-compliance/"},
   heart:{n:"Heartlander News, Kansas system vendor-maintained",t:"press",u:"https://heartlandernews.com/kansas-declares-emergency-after-cyberattack-on-unemployment-system/"},
+  wowt:{n:"WOWT, Omaha ransomware and cause, 22 Dec",t:"press",u:"https://www.wowt.com/2026/12/22/cyberattack-omaha-douglas-county-was-ransomware-attack-officials-say/"},
   sect:{n:"16sectors, US 2026 list",t:"tracker",u:"https://www.16sectors.org/lists/country/united-states/2026"}
 };
 
@@ -424,6 +426,8 @@ const LINKS = [
  {v:"Michigan (state finance)",f:"cgi",note:"SIGMA finance system offline.",s:["offl"]},
  {v:"City of Omaha",f:"dot",note:"Shared city and county IT.",s:["cat"]},
  {v:"Douglas County, Nebraska",f:"dot",note:"Shared city and county IT.",s:["cat"]},
+ {v:"City of Omaha",f:"net",note:"The shared IT agency says attackers used the Microsoft framework flaw called NemesIIS.",s:["wowt"]},
+ {v:"Douglas County, Nebraska",f:"net",note:"The shared IT agency says attackers used the Microsoft framework flaw called NemesIIS.",s:["wowt"]},
  {v:"Ryanair",f:"apexx",note:"Passenger data exposed via the payments firm.",s:["devto"]},
  {v:"Jet2",f:"apexx",note:"Passenger data exposed via the payments firm.",s:["devto"]},
  {v:"Virginia (state agencies)",f:"brandt",note:"Vendor hosts the Go Outdoors Virginia licensing site.",s:["techbag"]},

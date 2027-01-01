@@ -63,6 +63,7 @@ Each series has: `id, title, domain, unit, source_name, source_url, definition, 
 
 ```
 index.html                 the page (built; open directly or serve via Pages)
+recovery-clock.html        third page: days out of service, what ran by hand, who showed up (hand-edited, single file)
 civic-update-playbook.md   the questions the weekly Civic Cyber Watch update asks (edit freely)
 civic-cyber-watch.html     second page: city, state and country cyber events, claim check and future-cast (hand-edited, single file)
 src/template.html          page source with data placeholders

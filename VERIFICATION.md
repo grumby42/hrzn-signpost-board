@@ -93,3 +93,11 @@ This page is held to a different standard from the main board and says so on the
 **Update 2027-01-01 (visual build).** Sections redrawn as charts, a matrix and cards; supporting text moved behind expanders. No facts changed. The industry matrix dots (attacked, chose to disconnect, ran by hand, data exposed) are set only where a logged source says so. The Virginia funding tile was removed; the figure remains in the event log.
 
 **Update 2027-01-01 (shared-threads build).** Added the "Who shares what" grid (victim to vendor, software flaw or attack tool; a link is recorded only where a logged source states it) and weekly per-sector counts drawn from the event log. The Virginia ".NET" link rests on one secondary report and is worded as reported. The playbook gained a component-or-tool lens and a list of fields to keep current.
+
+## Recovery Clock (recovery-clock.html), added 2027-01-01
+
+- **Standard.** A case is logged only with a sourced start date. The clock for an open case stops at the date of the last report read; it is never extended to today.
+- **Grades.** A: the organisation's own or an official statement, opened. B: wire or established press, opened. C: secondary source, or a date from a report not opened in full. The first build has 0 at A, 5 at B and 7 at C; upgrading to A is the standing task.
+- **Opened in this build:** CBS Baltimore (Maryland), BleepingComputer and WUSF (Orlando Health), WOWT (Omaha), IANS (CGI), Cyber Magazine (LG Energy Solution), Security Boulevard OT digest (Orlen, Swiss NCSC), GizmoTimes (CSE), Quartz (Kansas), Qazinform (ASIC), Marsh advisory.
+- **Known conflicts kept on the page:** Iowa's CGI restore date; the Marsh advisory date (12 Nov vs 11 Dec).
+- Civic Cyber Watch also gained a sourced link from Omaha and Douglas County to the .NET flaw (WOWT quoting the shared IT agency).

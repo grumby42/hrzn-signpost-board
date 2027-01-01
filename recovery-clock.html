@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HRZN Signpost Board · Recovery Clock</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f7f9; --surface:#ffffff; --border:#e3e6eb; --text:#191919; --muted:#666666;
+  --s1:#257de0; --grid:#eceef2; --good:#0aac23; --warn:#fbb315; --serious:#f18a59; --crit:#dc3c3d; --pillbg:#f1f3f6;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme:dark;
+    --bg:#111214; --surface:#191919; --border:#2d2f34; --text:#efefef; --muted:#9c9c9c;
+    --s1:#338ced; --grid:#26282c; --pillbg:#24262a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#111214; --surface:#191919; --border:#2d2f34; --text:#efefef; --muted:#9c9c9c;
+  --s1:#338ced; --grid:#26282c; --pillbg:#24262a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+h1{font-size:20px;margin:0}
+.sub{color:var(--muted);font-size:12px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:12px;padding:6px 10px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--text);color:var(--surface)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 2px}
+.card .note{color:var(--muted);font-size:12px;margin:0 0 10px}
+.summary{font-size:15px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--pillbg);color:var(--muted);margin-left:6px;white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px}
+.tile .n{font-size:26px;font-weight:650;letter-spacing:-.01em}
+.tile .l{font-size:12px;font-weight:600}
+.tile .b{font-size:11px;color:var(--muted);margin-top:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{font-size:11px;font-weight:600;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--pillbg);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:8px;border-radius:3px;display:inline-block}
+svg text{font:11px system-ui,sans-serif;fill:var(--muted)}
+svg text.lab{fill:var(--text)}
+a{color:inherit}
+.src a{margin-right:6px;font-size:11px;color:var(--muted)}
+details>summary{cursor:pointer;font-size:12px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.mini{border:1px solid var(--border);border-radius:10px;padding:10px}
+.mini b{display:block;margin:4px 0}
+.mini p{margin:6px 0 0;font-size:12.5px}
+.seg{display:flex;gap:2px;height:16px;border-radius:4px;overflow:hidden}
+.g{display:inline-flex;width:20px;height:20px;border-radius:5px;align-items:center;justify-content:center;font-weight:700;font-size:11px;background:var(--pillbg)}
+footer{color:var(--muted);font-size:11px;padding:6px 2px 24px}
+body.present .chrome{display:none}
+body.present{font-size:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <h1>Recovery Clock <span class="tag">HRZN Signpost Board · file 3</span></h1>
+    <div class="sub">How long services stay down after a cyber incident, what ran by hand, and who showed up · data as of <b id="asof"></b> · viewed <span id="now"></span></div>
+  </div>
+  <div class="btns">
+    <a href="./index.html"><button type="button">← Signpost Board</button></a>
+    <a href="./civic-cyber-watch.html"><button type="button">Civic Cyber Watch</button></a>
+    <button id="bPresent" aria-pressed="false">Present</button>
+    <button id="bTheme">Light / dark</button>
+  </div>
+</header>
+
+<div class="card summary" id="summary"></div>
+<div class="card" id="weekly"></div>
+<div class="tiles" id="tiles"></div>
+
+<div class="card">
+  <h2>Days out of service</h2>
+  <p class="note">Each bar runs from the day service stopped to the day it returned, or to the last dated report if it had not. Nothing is extended past the last report.</p>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--good)"></i>✓ Restored</span>
+    <span><i class="sw" style="background:var(--warn)"></i>◐ Partly restored</span>
+    <span><i class="sw" style="background:var(--serious)"></i>◔ Still down at last report</span>
+    <span><i class="sw" style="background:var(--s1)"></i>Planned shutdown, reopening not yet confirmed</span>
+  </div>
+  <div class="scroll"><div id="bars" style="min-width:760px"></div></div>
+</div>
+
+<div class="card">
+  <h2>By sector</h2>
+  <p class="note">One dot per case, placed by days out of service. Too few cases for averages, so each one is shown.</p>
+  <div class="scroll"><div id="strip" style="min-width:680px"></div></div>
+</div>
+
+<div class="card">
+  <h2>What ran by hand</h2>
+  <p class="note">The fallback each organisation is reported to have used. "Not stated" means the sources read do not say.</p>
+  <div class="cards" id="hand"></div>
+</div>
+
+<div class="card">
+  <h2>Who showed up</h2>
+  <p class="note">What the sources say about responder capacity and outside help.</p>
+  <div class="cards" id="help"></div>
+</div>
+
+<div class="card">
+  <h2>How solid is this page?</h2>
+  <p class="note">Cases by evidence grade. A: the organisation's own or an official statement, opened. B: wire or established press, opened. C: secondary source, or a date taken from a report not opened in full.</p>
+  <div id="quality"></div>
+  <details style="margin-top:12px"><summary>Show every case with dates, grade and sources</summary><div class="scroll"><table id="log"></table></div></details>
+</div>
+
+<div class="card chrome">
+  <h2>Method and review routine</h2>
+  <div class="cards">
+    <div class="mini"><b>How the clock runs</b><p>Start: the date the organisation says service stopped or was taken offline. Stop: the date it says service returned. "Partly restored" means a named part came back and the rest is not confirmed. Open cases stop at the date of the last report read.</p></div>
+    <div class="mini"><b>What is not counted</b><p>Outages with no dated start, claims made only by attackers, and technical failures not confirmed as cyber incidents. They wait under Open items until a dated source appears.</p></div>
+    <div class="mini"><b>Weekly review, five checks</b><p>1. Which open clocks closed, and on what evidence? 2. Did planned reopenings happen on time? 3. Any case to upgrade to grade A? 4. Any new outage with a dated start? 5. Do two sources disagree on a date?</p></div>
+  </div>
+  <div id="open" style="margin-top:10px"></div>
+  <details style="margin-top:8px"><summary>Show every source and its type</summary><div class="scroll"><table id="checks"></table></div></details>
+</div>
+
+<footer>
+  Build <span id="build"></span> · stamped <span id="stamp"></span> · AI-assisted build; every date links to its source; no figures invented.
+</footer>
+</div>
+
+<script>
+/* ============ EDIT THIS BLOCK TO UPDATE THE PAGE ============ */
+const BUILD = "HRZN-20270101-2338Z";
+const STAMP = "2027-01-01 23:38 UTC";
+const ASOF  = "2027-01-01";
+
+// Rewritten at each review. Five lines or fewer per list.
+const WEEKLY = {
+  window:"First build, 1 Jan 2027",
+  changed:[
+    "Twelve cases logged from December 2026.",
+    "Maryland's unemployment system was still down on 30 Dec, 22 days after it was taken offline.",
+    "Orlando Health planned to start bringing its records system back on 31 Dec."
+  ],
+  watch:[
+    "Did the French tax portal, CSE banking and ASIC reopen on 4 Jan as scheduled?",
+    "Has Maryland given a restore date for BEACON?",
+    "Is Orlando Health's records system fully back?"
+  ]
+};
+
+// type: official | wire | press | secondary | tracker
+const SRC = {
+  cbsbal:{n:"CBS Baltimore, 30 Dec",t:"press",u:"https://www.cbsnews.com/baltimore/news/maryland-unemployment-system-still-down-cyberattack/"},
+  bleep:{n:"BleepingComputer, 26 Dec",t:"press",u:"https://www.bleepingcomputer.com/news/security/orlando-health-confirms-ai-powered-artex-cyberattack/"},
+  wusf:{n:"WUSF, 31 Dec",t:"press",u:"https://wusf.org/health-news-florida/2026-12-31/after-ai-cyberattack-orlando-healths-medical-record-system-moves-toward-recovery"},
+  wowt:{n:"WOWT, 22 Dec",t:"press",u:"https://www.wowt.com/2026/12/22/cyberattack-omaha-douglas-county-was-ransomware-attack-officials-say/"},
+  ians:{n:"IANS, 19 Dec",t:"secondary",u:"https://www.ians.com/news/cgi-cyber-incident-disrupts-payroll-across-seven-states"},
+  outb:{n:"Outage Board, CGI Advantage (not opened in full)",t:"tracker",u:"https://outageboard.net/outage/cgi-advantage-2026-12-08/"},
+  cybermag:{n:"Cyber Magazine, 8 Dec",t:"press",u:"https://cybermagazine.com/news/from-toyota-to-rakuten-how-hacks-are-disrupting-global-ops"},
+  sting:{n:"Stingrai timeline (cites company filings; not opened in full)",t:"secondary",u:"https://www.stingrai.io/blog/recent-cyber-attacks-2026"},
+  secb:{n:"Security Boulevard OT news, 19 Dec",t:"secondary",u:"https://securityboulevard.com/2026/12/daily-ot-security-news-december-19-2026/"},
+  gizmo:{n:"GizmoTimes, 31 Dec (cites CSE statement and bank notice)",t:"secondary",u:"https://www.gizmotimes.com/news/italy-cse-banking-services-cyberattack-new-year-shutdown/61722"},
+  qz:{n:"Quartz, 23 Dec",t:"press",u:"https://qz.com/kansas-disaster-declaration-ai-cyberattack-unemployment-122326"},
+  heart:{n:"Heartlander News (detection date; not opened in full)",t:"press",u:"https://heartlandernews.com/kansas-declares-emergency-after-cyberattack-on-unemployment-system/"},
+  ouest:{n:"Ouest-France, 31 Dec",t:"press",u:"https://ouest-france.fr/societe/cyberattaque/cyberattaque-le-site-des-impots-ferme-de-maniere-preventive-jusquau-4-janvier-1c771904-050b-11f2-9efb-48a3d252f214"},
+  qaz:{n:"Qazinform, 24 Dec",t:"press",u:"https://qazinform.com/news/digital-lockdown-governments-restrict-online-services-over-christmas-amid-fears-of-ai-powered-cyberattacks-e7252a"},
+  marsh:{n:"Marsh advisory on incident response capacity",t:"official",u:"https://www.marsh.com/en/services/cyber-risk/insights/incident-response-capacity.html"},
+  vagov:{n:"Governor of Virginia, EO 27 release",t:"official",u:"https://www.governor.virginia.gov/newsroom/news-releases/2026/december-releases/name-1131771-en.html"},
+  ogun:{n:"Ogun Security, Maryland order fact check",t:"secondary",u:"https://www.ogunsecurity.com/post/us-state-cyber-emergency-maryland-fact-check"}
+};
+
+// status: restored | partial | down | planned
+//   restored = service back, end date stated.   partial = a named part is back by "end"; the rest is not confirmed.
+//   down     = still out at "asof" (the date of the last report read); end stays null.
+//   planned  = a scheduled shutdown; "end" is the announced reopening, not yet confirmed.
+// chosen: true when the owner took the service offline itself.
+// hand.state: yes | partial | ns (not stated in the sources read).
+// grade: A official or the organisation's own statement, opened · B wire or press, opened · C secondary, or a date from a report not opened in full.
+const CASES = [
+ {who:"Maryland unemployment system (BEACON)",sector:"Government",start:"2026-12-08",end:null,asof:"2026-12-30",status:"down",chosen:true,grade:"B",
+  what:"Portal taken offline to protect user data. New claims still cannot be filed and no restore timeline has been given.",
+  steps:["About 18 Dec: weekly certification reopened through three alternative routes."],
+  hand:{state:"yes",t:"Online form, phone line and in-person help for weekly certifications. More than 9,000 people paid nearly $7 million this way."},s:["cbsbal"]},
+ {who:"Kansas unemployment system",sector:"Government",start:"2026-12-07",end:null,asof:"2026-12-23",status:"down",chosen:true,grade:"C",
+  what:"System stays offline after an attack the state says used AI. The start date is the reported detection date.",
+  steps:["21 Dec: state of disaster emergency declared."],
+  hand:{state:"partial",t:"No manual filing route reported. An executive order suspends the 14-day cutoff so claims can be filed retroactively."},s:["qz","heart"]},
+ {who:"Omaha and Douglas County (shared IT)",sector:"Government",start:"2026-12-13",end:null,asof:"2026-12-22",status:"down",chosen:false,grade:"B",
+  what:"Ransomware on the shared city and county network; officials confirm data was stolen. Restoration is tiered and services were still limited on 22 Dec.",
+  steps:["14 Dec: Sheriff's Office restored most of its systems.","By 22 Dec: public buildings open with limited services; several Sheriff's services back online."],
+  hand:{state:"partial",t:"Offices reopened with limited services. The Sheriff's Office stood up a replacement system with outside help."},s:["wowt"]},
+ {who:"Orlando Health",sector:"Healthcare",start:"2026-12-20",end:null,asof:"2026-12-31",status:"down",chosen:true,grade:"B",
+  what:"Select systems shut down on the evening of 20 Dec. The records system was due to start returning on 31 Dec; completion is not confirmed.",
+  steps:["By 26 Dec: patient portal partly restored.","31 Dec: records system restoration planned to begin."],
+  hand:{state:"yes",t:"Pen and paper. Government agencies approved watermarked paper prescription forms. Imaging patients brought paper orders. Emergency rooms stayed open."},s:["bleep","wusf"]},
+ {who:"Six states on CGI-hosted payroll and finance",sector:"Government",start:"2026-12-08",end:null,asof:"2026-12-19",status:"down",chosen:true,grade:"C",
+  what:"Vendor took hosted systems offline after suspicious activity. One report says Arizona, Colorado, Iowa, Michigan, Utah and Wyoming were still offline on 19 Dec; a tracker says Iowa was back on 11 Dec. Both are kept.",
+  steps:[],
+  hand:{state:"yes",t:"Arizona and Utah paid payroll by going directly to the bank."},s:["ians","outb"]},
+ {who:"Illinois state payments (CGI-hosted)",sector:"Government",start:"2026-12-08",end:"2026-12-11",asof:"2026-12-19",status:"restored",chosen:true,grade:"C",
+  what:"Payroll system back online on 11 Dec. A tracker gives midday 12 Dec for the accounting system.",
+  steps:[],hand:{state:"ns",t:""},s:["ians","outb"]},
+ {who:"SANFELICE 1893 Banca Popolare (CSE client)",sector:"Banking and payments",start:"2026-12-25",end:"2026-12-28",asof:"2026-12-31",status:"restored",chosen:true,grade:"C",
+  what:"Mobile and internet banking suspended after an attack on a shared supplier, then restored.",
+  steps:[],hand:{state:"partial",t:"Cash machines and card payments were expected to keep working."},s:["gizmo"]},
+ {who:"LG Energy Solution (all plants)",sector:"Manufacturing",start:"2026-12-06",end:"2026-12-08",asof:"2026-12-08",status:"partial",chosen:true,grade:"C",
+  what:"Company-wide production shutdown after an attack. Seven of 15 plants resumed on 7 Dec and most had restarted by 8 Dec.",
+  steps:["7 Dec: 7 of 15 plants resumed."],hand:{state:"ns",t:""},s:["cybermag","sting"]},
+ {who:"Orlen fuel depots (Poland)",sector:"Energy",start:"2026-12-17",end:"2026-12-18",asof:"2026-12-19",status:"partial",chosen:true,grade:"C",
+  what:"Refinery disconnected from IT; gas trading halted and fuel release disrupted. All depots were back the next day. No restore date is given for gas trading or card payments.",
+  steps:[],hand:{state:"partial",t:"The refinery and energy plants ran normally. A station that could not take cards accepted cash."},s:["secb"]},
+ {who:"CSE client banks, online banking (Italy)",sector:"Banking and payments",start:"2026-12-31",end:"2027-01-04",asof:"2026-12-31",status:"planned",chosen:true,grade:"C",
+  what:"Scheduled shutdown of internet-facing services for 85 hours after a Christmas attack on the provider.",
+  steps:[],hand:{state:"partial",t:"Cash machines and card payments expected to stay available, per one client bank's notice."},s:["gizmo"]},
+ {who:"French tax portal (DGFiP)",sector:"Government",start:"2026-12-31",end:"2027-01-04",asof:"2026-12-31",status:"planned",chosen:true,grade:"B",
+  what:"Portal closed as a preventive measure until the morning of 4 Jan.",
+  steps:[],hand:{state:"ns",t:""},s:["ouest"]},
+ {who:"ASIC online services (Australia)",sector:"Government",start:"2026-12-23",end:"2027-01-04",asof:"2026-12-24",status:"planned",chosen:true,grade:"B",
+  what:"Corporate regulator suspended online services on security advice until 9 a.m. on 4 Jan.",
+  steps:[],hand:{state:"partial",t:"No manual route reported. Late fees for affected filings are waived."},s:["qaz"]}
+];
+
+// Responder capacity and outside help. Each needs a source key.
+const HELP = [
+ {h:"Responders are the bottleneck",t:"Marsh says incident volume is outpacing how fast response firms can hire and train. Law firms and extortion negotiators are strained too.",s:["marsh"]},
+ {h:"A place on an insurer's panel is not a reserved team",t:"Retainer clients often get priority under a contracted response time; others are served on a best-efforts basis and may be referred elsewhere.",s:["marsh"]},
+ {h:"National Guard as surge capacity",t:"Virginia activated Guard members and authorised emergency procurement under Executive Order 27.",s:["vagov"]},
+ {h:"Contractor backlog named in an emergency order",t:"Maryland's order is reported to say vendor backlogs left the state unable to deploy contractors at the scale it needs.",s:["ogun"]},
+ {h:"Vendors sent equipment",t:"Orlando Health's records vendor provided 400 Chromebooks during the disruption.",s:["bleep"]},
+ {h:"Law enforcement and carriers",t:"In Omaha the FBI is investigating, and two outside firms helped the Sheriff's Office stand up a new system.",s:["wowt"]},
+ {h:"Precaution caused the outages",t:"The Swiss national cyber centre reported that none of the attacks it knew of caused an outage by itself; disruption came where systems were taken offline as a precaution. It recommends non-digital fallbacks.",s:["secb"]}
+];
+
+const OPEN = [
+ "Confirm from each organisation's own statement: Maryland, Kansas, Orlando Health, Omaha, Orlen, LG Energy Solution (would raise them to grade A).",
+ "CGI: resolve the conflict on Iowa (back 11 Dec per a tracker, still offline 19 Dec per IANS) and find restore dates for the other five states.",
+ "Marsh advisory date: the page shows 11/12/2026. Some outlets report 11 December, others 12 November.",
+ "Candidates without a dated start or end yet: Bank of Valletta (payments disrupted three days), Transnet ports, New Jersey unemployment site (reported fully restored 18 Dec), City of Alamogordo, France Titres.",
+ "The City of Omaha's own incident page would not load from here; its dated updates should replace the press source."
+];
+/* ============ END OF EDIT BLOCK ============ */
+
+const $=id=>document.getElementById(id);
+const D=s=>new Date(s+"T00:00:00Z");
+const fmt=s=>D(s).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
+const today=new Date();
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const srcLinks=a=>'<span class="src">'+a.map(k=>`<a href="${SRC[k].u}" target="_blank" rel="noopener" title="${esc(SRC[k].n)}">${esc(SRC[k].n.split(/,| \(/)[0])}</a>`).join("")+"</span>";
+const ST={restored:["var(--good)","✓ Restored"],partial:["var(--warn)","◐ Partly restored"],down:["var(--serious)","◔ Still down at last report"],planned:["var(--s1)","Planned shutdown"]};
+const days=c=>Math.round((D(c.end||c.asof)-D(c.start))/864e5);
+const dl=c=>c.status==="down"?days(c)+"+":String(days(c));
+
+$("build").textContent=BUILD; $("stamp").textContent=STAMP; $("asof").textContent=fmt(ASOF)+" "+ASOF.slice(0,4);
+$("now").textContent=today.toISOString().slice(0,16).replace("T"," ")+" UTC";
+
+/* summary + weekly + tiles (all computed from CASES) */
+(function(){
+  const open=CASES.filter(c=>c.status==="down"), longest=CASES.filter(c=>c.status!=="planned").sort((a,b)=>days(b)-days(a))[0];
+  const chosen=CASES.filter(c=>c.chosen).length, fb=CASES.filter(c=>c.hand.state!=="ns").length, full=CASES.filter(c=>c.hand.state==="yes").length;
+  $("summary").innerHTML=`<b>Summary.</b> ${open.length} of ${CASES.length} logged services were still down at their last report, the longest for ${dl(longest)} days. In ${chosen} of ${CASES.length} cases the owner switched the service off itself, so recovery time here is mostly the time it takes to trust a system again.`;
+  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join("");
+  $("weekly").innerHTML=`<h2>Since last review <span class="tag">${esc(WEEKLY.window)}</span></h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:8px"><div><div style="font-weight:600;font-size:12px">What changed</div><ul style="margin:0;padding-left:18px">${li(WEEKLY.changed)}</ul></div><div><div style="font-weight:600;font-size:12px">Clocks to watch</div><ul style="margin:0;padding-left:18px">${li(WEEKLY.watch)}</ul></div></div>`;
+  const T=[
+   [CASES.length,"Cases with a dated start","Only outages with a sourced start date are counted."],
+   [open.length,"Still down at last report","The clock stops at the last dated report, not today."],
+   [dl(longest)+" days","Longest outage logged",longest.who+", "+fmt(longest.start)+" to "+fmt(longest.end||longest.asof)+"."],
+   [chosen+" of "+CASES.length,"Switched off by the owner","Taken offline as containment or precaution."],
+   [full+" of "+CASES.length,"Ran a documented manual process",(fb-full)+" more had a partial workaround or relief measure."],
+   [CASES.filter(c=>c.grade==="A").length,"Cases at grade A","Backed by the organisation's own statement. The target is all of them."]
+  ];
+  $("tiles").innerHTML=T.map(t=>`<div class="tile"><div class="n">${t[0]}</div><div class="l">${esc(t[1])}</div><div class="b">${esc(t[2])}</div></div>`).join("");
+})();
+
+/* bars */
+(function(){
+  const rows=CASES.slice().sort((a,b)=>(a.status==="planned")-(b.status==="planned")||days(b)-days(a));
+  const max=Math.max(...rows.map(days)), W=980, L=300, R=150, rowH=26, top=8, H=top+rows.length*rowH+24, X=v=>L+(W-L-R)*v/max;
+  let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Days out of service by case">`;
+  for(let v=0;v<=max;v+=5){g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${top}" y2="${H-20}" stroke="var(--grid)"/><text x="${X(v)}" y="${H-6}" text-anchor="middle">${v}${v===0?" days":""}</text>`;}
+  rows.forEach((c,i)=>{const y=top+i*rowH, w=Math.max(4,X(days(c))-L), col=ST[c.status][0], x1=L+w;
+    g+=`<g><title>${esc(c.who+": "+fmt(c.start)+" to "+fmt(c.end||c.asof)+(c.status==="down"?" (last report)":"")+". "+c.what)}</title><text class="lab" x="${L-10}" y="${y+16}" text-anchor="end">${esc(c.who.length>44?c.who.slice(0,42)+"…":c.who)}</text><rect x="${L}" y="${y+5}" width="${w}" height="14" rx="4" fill="${col}"/>`;
+    if(c.status==="down") g+=`<path d="M${x1-1} ${y+5} l8 7 l-8 7z" fill="${col}"/>`;
+    g+=`<text class="lab" x="${x1+(c.status==="down"?12:6)}" y="${y+16}" style="font-weight:600">${dl(c)} d</text><text x="${x1+(c.status==="down"?12:6)+30+(dl(c).length>2?8:0)}" y="${y+16}">${c.status==="down"?"as of "+fmt(c.asof):c.status==="planned"?"to "+fmt(c.end):"grade "+c.grade}</text></g>`;});
+  $("bars").innerHTML=g+"</svg>";
+})();
+
+/* sector strip */
+(function(){
+  const secs=[...new Set(CASES.map(c=>c.sector))], max=Math.max(...CASES.map(days)), W=980, L=170, R=30, lane=34, top=8, H=top+secs.length*lane+24, X=v=>L+(W-L-R)*v/max;
+  let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Days out of service by sector">`;
+  for(let v=0;v<=max;v+=5){g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${top}" y2="${H-20}" stroke="var(--grid)"/><text x="${X(v)}" y="${H-6}" text-anchor="middle">${v}${v===0?" days":""}</text>`;}
+  secs.forEach((s,i)=>{const y=top+i*lane+lane/2, seen={};
+    g+=`<text class="lab" x="${L-12}" y="${y+4}" text-anchor="end">${esc(s)}</text><line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--border)"/>`;
+    CASES.filter(c=>c.sector===s).forEach(c=>{const d=days(c), k=seen[d]=(seen[d]||0)+1, cy=y-(k-1)*11+(k>1?0:0);
+      g+=`<g><title>${esc(c.who+": "+dl(c)+" days, "+ST[c.status][1].replace(/^[^A-Za-z]+/,""))}</title><circle cx="${X(d)}" cy="${cy}" r="6.5" fill="${ST[c.status][0]}" stroke="var(--surface)" stroke-width="2"/></g>`;});});
+  $("strip").innerHTML=g+"</svg>";
+})();
+
+/* hand + help */
+(function(){
+  const HS={yes:["var(--good)","✓ Ran by hand"],partial:["var(--warn)","◐ Partial workaround or relief"],ns:["var(--border)","Not stated"]};
+  const order={yes:0,partial:1,ns:2};
+  $("hand").innerHTML=CASES.slice().sort((a,b)=>order[a.hand.state]-order[b.hand.state]).map(c=>`<div class="mini"><span class="pill"><i class="dot" style="background:${HS[c.hand.state][0]}"></i>${HS[c.hand.state][1]}</span><b>${esc(c.who)}</b>${c.hand.t?`<p>${esc(c.hand.t)} ${srcLinks(c.s)}</p>`:`<p class="sub">The sources read do not describe a fallback.</p>`}</div>`).join("");
+  $("help").innerHTML=HELP.map(h=>`<div class="mini"><b style="margin-top:0">${esc(h.h)}</b><p>${esc(h.t)} ${srcLinks(h.s)}</p></div>`).join("");
+})();
+
+/* quality + log + checks */
+(function(){
+  const G=[["A","var(--good)","✓ A, own or official statement"],["B","var(--warn)","◐ B, wire or press"],["C","var(--serious)","◔ C, secondary or not opened in full"]], n=g=>CASES.filter(c=>c.grade===g).length;
+  $("quality").innerHTML=`<div class="seg">${G.map(g=>n(g[0])?`<div title="${g[2]}: ${n(g[0])}" style="flex:${n(g[0])};background:${g[1]}"></div>`:"").join("")}</div><div class="legend" style="margin-top:6px">${G.map(g=>`<span><i class="dot" style="background:${g[1]}"></i>${g[2]}: <b style="color:var(--text)">${n(g[0])}</b> of ${CASES.length}</span>`).join("")}</div>`;
+  $("log").innerHTML="<tr><th>Case</th><th>Sector</th><th>Start</th><th>End or last report</th><th>Days</th><th>Status</th><th>What the sources say</th><th>Grade</th></tr>"+CASES.map(c=>`<tr><td><b>${esc(c.who)}</b></td><td>${esc(c.sector)}</td><td style="white-space:nowrap">${fmt(c.start)}</td><td style="white-space:nowrap">${c.end?fmt(c.end):"last report "+fmt(c.asof)}</td><td>${dl(c)}</td><td><span class="pill"><i class="dot" style="background:${ST[c.status][0]}"></i>${ST[c.status][1]}</span></td><td style="min-width:260px">${esc(c.what)}${c.steps.length?"<br>"+c.steps.map(esc).join("<br>"):""}<br>${srcLinks(c.s)}</td><td><span class="g">${c.grade}</span></td></tr>`).join("");
+  const P={official:["var(--good)","✓ Primary"],wire:["var(--good)","✓ Wire"],press:["var(--warn)","◐ Press"],secondary:["var(--serious)","◔ Secondary"],tracker:["var(--serious)","◔ Tracker"]};
+  $("checks").innerHTML="<tr><th>Source</th><th>Type</th></tr>"+Object.keys(SRC).map(k=>`<tr><td><a href="${SRC[k].u}" target="_blank" rel="noopener">${esc(SRC[k].n)}</a></td><td><span class="pill"><i class="dot" style="background:${P[SRC[k].t][0]}"></i>${P[SRC[k].t][1]}</span></td></tr>`).join("");
+  $("open").innerHTML="<b>Open items</b><ol style='margin:6px 0 0;padding-left:20px'>"+OPEN.map(o=>`<li>${esc(o)}</li>`).join("")+"</ol>";
+})();
+
+$("bPresent").onclick=e=>{const on=document.body.classList.toggle("present"); e.target.setAttribute("aria-pressed",on); e.target.textContent=on?"Exit present":"Present";};
+$("bTheme").onclick=()=>{const r=document.documentElement, d=r.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"); r.dataset.theme=d==="dark"?"light":"dark";};
+</script>
+</body>
+</html>
