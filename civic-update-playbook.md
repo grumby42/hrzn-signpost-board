@@ -1,0 +1,30 @@
+# Civic Cyber Watch: weekly update playbook
+
+This file holds the questions the weekly update asks of each week's events. Edit it freely; the scheduled task reads it at the start of every run. It holds research questions only. What the task may change and push is fixed in the task itself.
+
+## The twelve lenses
+
+Ask each one of the week's events. Write down only what a source you opened supports. "The sources do not say" is a valid finding; record it under Open items.
+
+1. **Shared dependency.** What do this week's victims have in common: a vendor, a software product, a hosting or payment link? Name it only if a source names it.
+2. **Sequence and lag.** What are the dates for patch, first exploitation, detection, disclosure, and shutdown or declaration? How many days between each?
+3. **Attacked or chose to disconnect.** Was the outage forced, or a decision? Who made it, for how long, and did the service return on the stated date?
+4. **Denominator.** Out of how many? (17 of 50 states, 200 of how many banks.) Is the rise in events, or in reporting and attention?
+5. **The dog that did not bark.** Who was exposed to the same thing and was not hit, or did not shut down? What did they say they did differently?
+6. **Fallback.** Who ran by hand, for how long, and what broke while they did?
+7. **Money.** Any stated cost, funding ceiling, claim count, premium change, or lawsuit? Who pays?
+8. **Rules.** Any new order, regulation, deadline, extension, or enforcement action? What date does it bite?
+9. **Spread.** Did it move tier (city to state to nation), sector, or region compared with last week?
+10. **Disagreement.** Where do two sources conflict on a number or date? Keep both and attribute each.
+11. **Forecast check.** Which forecasts reached their resolve date? What happened, per which source? What should have moved the estimate earlier?
+12. **So what, by industry.** Which of the ten client questions did this week make more urgent, and for which industry?
+
+## Where to look first
+
+Official orders and releases (governors, national cyber agencies, regulators), then wire services, then established press. Trackers and aggregators are leads to follow, not sources to rest on; tag them as such if nothing better exists.
+
+## What good output looks like
+
+- "What changed": dated facts, one line each.
+- "Patterns holding or breaking": say which pattern and the evidence for or against it this week.
+- "Questions to dig into": three to five questions a human should chase, each answerable by a document or a phone call.

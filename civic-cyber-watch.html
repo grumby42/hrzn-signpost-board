@@ -101,6 +101,8 @@ body.present{font-size:16px}
 
 <div class="card summary" id="summary"></div>
 
+<div class="card" id="weekly"></div>
+
 <div class="tiles" id="tiles"></div>
 
 <div class="card">
@@ -145,8 +147,8 @@ body.present{font-size:16px}
 </div>
 
 <div class="card">
-  <h2>Industry impact <span class="tag">December column sourced · later columns are judgment</span></h2>
-  <p class="note">What happened in December, what it plausibly means over 12 months and over 24 to 36 months, and the first question to put to a client in that industry.</p>
+  <h2>Industry impact <span class="tag">evidence column sourced · later columns are judgment</span></h2>
+  <p class="note">What has happened so far, what it plausibly means over 12 months and over 24 to 36 months, and the first question to put to a client in that industry.</p>
   <div class="scroll"><table id="industry"></table></div>
   <h2 style="margin-top:14px">Regulatory clock</h2>
   <div class="scroll"><table id="regs"></table></div>
@@ -179,9 +181,29 @@ body.present{font-size:16px}
 
 <script>
 /* ============ EDIT THIS BLOCK TO UPDATE THE BOARD ============ */
-const BUILD = "HRZN-20270101-2303Z";
-const STAMP = "2027-01-01 23:03 UTC";
+const BUILD = "HRZN-20270101-2309Z";
+const STAMP = "2027-01-01 23:09 UTC";
 const ASOF  = "2027-01-01";
+
+// Rewritten by the weekly update. Keep each list to five lines or fewer.
+const WEEKLY = {
+  window:"26 Dec 2026 to 1 Jan 2027",
+  changed:[
+    "Virginia became the fifth US state to declare a cyber emergency (31 Dec).",
+    "France's tax portal and Italy's CSE banking channels closed until 4 Jan.",
+    "Orlando Health began restoring its records system (31 Dec)."
+  ],
+  patterns:[
+    "Shared suppliers: one vendor failing or shutting down takes many organisations with it.",
+    "Time-boxed disconnection: seven logged shutdowns end on the same morning, 4 Jan."
+  ],
+  dig:[
+    "Did the 4 Jan reopenings happen on time and in full?",
+    "Which vendor's software sits behind the state unemployment systems?",
+    "Who was exposed to the same flaw and did not shut down, and what did they do instead?"
+  ],
+  scored:[]
+};
 
 // type: official | wire | press | secondary | tracker
 const SRC = {
@@ -310,6 +332,7 @@ const CLAIMS = [
 ];
 
 // p = analyst estimate in percent. by = resolve date.
+// When one resolves, add o:"yes" or o:"no", on:"YYYY-MM-DD" and s:["sourcekey"]. Never delete a resolved forecast.
 const FORECASTS = [
  {q:"The three largest time-boxed closures (French tax portal, CSE banking, ASIC) all reopen by 8 Jan",p:70,by:"2027-01-08",why:"Each was announced with a fixed end and framed as maintenance. Staffing returns on 4 Jan. Risk: a fresh incident during the window.",test:"All three publicly restored by end of 8 Jan."},
  {q:"At least one of them returns late or with reduced function (geo-blocking, limited features)",p:55,by:"2027-01-08",why:"Basel-Stadt already uses access-from-abroad limits, and one outlet already reported 5 Jan for France.",test:"Official notice of delay or restricted reopening."},
@@ -394,6 +417,15 @@ $("now").textContent=today.toISOString().slice(0,16).replace("T"," ")+" UTC";
   $("summary").innerHTML=`<b>Summary.</b> ${nEm} US states are under new cyber emergency orders and ${nShut} logged shutdowns are precautionary and time-boxed, so the dominant response is defenders choosing to disconnect. ${jan4} of those windows end on 4 Jan, which makes that morning the first real signpost.`;
 })();
 
+/* weekly */
+(function(){
+  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join("");
+  const col=(t,a)=>a.length?`<div><div class="l" style="font-weight:600;font-size:12px;margin-bottom:2px">${t}</div><ul style="margin:0;padding-left:18px">${li(a)}</ul></div>`:"";
+  $("weekly").innerHTML=`<h2>This week <span class="tag">${esc(WEEKLY.window)}</span></h2>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:8px">
+   ${col("What changed",WEEKLY.changed)}${col("Patterns holding or breaking",WEEKLY.patterns)}${col("Questions to dig into",WEEKLY.dig)}${col("Forecasts scored",WEEKLY.scored)}</div>`;
+})();
+
 /* tiles */
 $("tiles").innerHTML=TILES.map(t=>`<div class="tile"><div class="n">${t.n}</div><div class="l">${esc(t.l)}</div><div class="b">${esc(t.b)} ${srcLinks([t.s])}</div></div>`).join("");
 
@@ -450,7 +482,7 @@ $("clocks").innerHTML=WINDOWS.filter(w=>w.type==="emergency").map(w=>{
 /* vendors, industry, regs, questions */
 $("vendors").innerHTML="<tr><th>Supplier</th><th>Role</th><th>Downstream reach</th><th>What happened</th></tr>"+VENDORS.map(v=>
  `<tr><td><b>${esc(v.v)}</b></td><td>${esc(v.role)}</td><td><b>${esc(v.reach)}</b></td><td>${esc(v.how)}<br>${srcLinks(v.s)}</td></tr>`).join("");
-$("industry").innerHTML="<tr><th>Industry</th><th>December 2026</th><th>Next 12 months</th><th>24 to 36 months</th><th>First question to ask</th></tr>"+INDUSTRY.map(r=>
+$("industry").innerHTML="<tr><th>Industry</th><th>Evidence so far</th><th>Next 12 months</th><th>24 to 36 months</th><th>First question to ask</th></tr>"+INDUSTRY.map(r=>
  `<tr><td style="min-width:130px"><b>${esc(r.i)}</b></td><td style="min-width:190px">${esc(r.dec)}<br>${srcLinks(r.s)}</td><td style="min-width:190px">${esc(r.y1)}</td><td style="min-width:190px">${esc(r.y3)}</td><td style="min-width:170px"><i>${esc(r.ask)}</i></td></tr>`).join("");
 $("regs").innerHTML=REGS.map(r=>`<tr><td style="white-space:nowrap"><b>${esc(r.d)}</b></td><td>${esc(r.t)} ${srcLinks(r.s)}</td></tr>`).join("");
 $("questions").innerHTML="<tr><th>#</th><th>Question</th><th>The number that answers it</th><th>December example</th></tr>"+QUESTIONS.map((q,i)=>
@@ -459,8 +491,8 @@ $("questions").innerHTML="<tr><th>#</th><th>Question</th><th>The number that ans
 /* forecasts */
 $("forecasts").innerHTML=FORECASTS.map(f=>{
   const left=Math.ceil((D(f.by)-today)/864e5);
-  return `<div class="fc"><div class="q">${esc(f.q)}</div><div class="p"><b>${f.p}%</b> estimate<div class="bar" style="margin-top:4px"><i style="width:${f.p}%"></i></div></div>
-  <div class="why">${esc(f.why)} <b>Test:</b> ${esc(f.test)} <span class="tag">${left>=0?("resolves "+fmt(f.by)+", "+left+" days"):"due "+fmt(f.by)+", score it"}</span></div></div>`;
+  return `<div class="fc"><div class="q">${esc(f.q)}</div><div class="p">${f.o?`<span class="pill"><i class="dot" style="background:${f.o==="yes"?"var(--good)":"var(--crit)"}"></i>${f.o==="yes"?"✓ Happened":"✕ Did not happen"}</span><br>`:""}<b>${f.p}%</b> estimate<div class="bar" style="margin-top:4px"><i style="width:${f.p}%"></i></div></div>
+  <div class="why">${esc(f.why)} <b>Test:</b> ${esc(f.test)} ${f.s?srcLinks(f.s):""} <span class="tag">${f.o?("resolved "+fmt(f.on)):left>=0?("resolves "+fmt(f.by)+", "+left+" days"):"due "+fmt(f.by)+", score it"}</span></div></div>`;
 }).join("");
 
 /* log + filters */
