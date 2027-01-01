@@ -119,7 +119,7 @@ body.present{font-size:16px}
 
 <div class="card">
   <h2>How solid is this page?</h2>
-  <p class="note">Cases by evidence grade. A: the organisation's own or an official statement, opened. B: wire or established press, opened. C: secondary source, or a date taken from a report not opened in full.</p>
+  <p class="note">Cases by evidence grade. A: start date and current status both from the organisation's own or an official statement, opened. B: wire or established press, opened. C: secondary source, or a date from a report not opened in full.</p>
   <div id="quality"></div>
   <details style="margin-top:12px"><summary>Show every case with dates, grade and sources</summary><div class="scroll"><table id="log"></table></div></details>
 </div>
@@ -142,41 +142,48 @@ body.present{font-size:16px}
 
 <script>
 /* ============ EDIT THIS BLOCK TO UPDATE THE PAGE ============ */
-const BUILD = "HRZN-20270101-2338Z";
-const STAMP = "2027-01-01 23:38 UTC";
+const BUILD = "HRZN-20270101-2345Z";
+const STAMP = "2027-01-01 23:45 UTC";
 const ASOF  = "2027-01-01";
 
 // Rewritten at each review. Five lines or fewer per list.
 const WEEKLY = {
-  window:"First build, 1 Jan 2027",
+  window:"First build and source upgrade, 1 Jan 2027",
   changed:[
-    "Twelve cases logged from December 2026.",
+    "Twelve cases logged from December 2026; four now rest on the organisation's own statements.",
     "Maryland's unemployment system was still down on 30 Dec, 22 days after it was taken offline.",
-    "Orlando Health planned to start bringing its records system back on 31 Dec."
+    "Orlando Health restored its core records system on 31 Dec, 11 days after shutting systems down.",
+    "Kansas resumed payments on 21 Dec and phone filing on 28 Dec; its website is still down."
   ],
   watch:[
     "Did the French tax portal, CSE banking and ASIC reopen on 4 Jan as scheduled?",
     "Has Maryland given a restore date for BEACON?",
-    "Is Orlando Health's records system fully back?"
+    "Are Orlando Health's pharmacy, imaging and lab systems reconnected?",
+    "Has Kansas reopened its unemployment website?"
   ]
 };
 
 // type: official | wire | press | secondary | tracker
 const SRC = {
+  mdfaq:{n:"Maryland Department of Labor, BEACON incident FAQ (updated 26 Dec)",t:"official",u:"https://labor.maryland.gov/unemployment-insurance/beacon-cybersecurity-faqs.shtml"},
+  mdgov:{n:"Governor of Maryland, release of 18 Dec",t:"official",u:"https://governor.maryland.gov/news/press-releases/gov-moore-maryland-department-labor-announce-new-options-unemployment-claimants-amid-ongoin"},
   cbsbal:{n:"CBS Baltimore, 30 Dec",t:"press",u:"https://www.cbsnews.com/baltimore/news/maryland-unemployment-system-still-down-cyberattack/"},
+  ksgov:{n:"Governor of Kansas and KDOL, release of 21 Dec",t:"official",u:"https://content.govdelivery.com/accounts/KSOG/bulletins/4373616"},
+  kdol28:{n:"KDOL release of 28 Dec (as carried by Ad Astra Radio)",t:"official",u:"https://www.adastraradio.com/adastra-news/kdol-resumes-unemployment-claim-filing-by-phone/"},
+  ohup:{n:"Orlando Health, updates page (23 to 31 Dec)",t:"official",u:"https://www.orlandohealth.com/updates"},
   bleep:{n:"BleepingComputer, 26 Dec",t:"press",u:"https://www.bleepingcomputer.com/news/security/orlando-health-confirms-ai-powered-artex-cyberattack/"},
-  wusf:{n:"WUSF, 31 Dec",t:"press",u:"https://wusf.org/health-news-florida/2026-12-31/after-ai-cyberattack-orlando-healths-medical-record-system-moves-toward-recovery"},
   wowt:{n:"WOWT, 22 Dec",t:"press",u:"https://www.wowt.com/2026/12/22/cyberattack-omaha-douglas-county-was-ransomware-attack-officials-say/"},
+  ilc11:{n:"Illinois Comptroller, release of 11 Dec",t:"official",u:"https://www.einnews.com/pr_news/961721428/sams-restoration-underway"},
+  ilc15:{n:"Illinois Comptroller, release of 15 Dec (as carried by RiverBender)",t:"official",u:"https://www.riverbender.com/news/details/comptroller-mendoza-announces-illinois-statewide-accounting-management-system-has-resumed-operations-99114.cfm"},
   ians:{n:"IANS, 19 Dec",t:"secondary",u:"https://www.ians.com/news/cgi-cyber-incident-disrupts-payroll-across-seven-states"},
   outb:{n:"Outage Board, CGI Advantage (not opened in full)",t:"tracker",u:"https://outageboard.net/outage/cgi-advantage-2026-12-08/"},
-  cybermag:{n:"Cyber Magazine, 8 Dec",t:"press",u:"https://cybermagazine.com/news/from-toyota-to-rakuten-how-hacks-are-disrupting-global-ops"},
-  sting:{n:"Stingrai timeline (cites company filings; not opened in full)",t:"secondary",u:"https://www.stingrai.io/blog/recent-cyber-attacks-2026"},
+  tc:{n:"TechCrunch, 7 Dec, updated 8 Dec with company statement",t:"press",u:"https://techcrunch.com/2026/12/07/lgs-battery-business-resumes-partial-production-after-cyberattack/"},
+  hp:{n:"Hydrocarbon Processing, 18 Dec (quotes Orlen's statement)",t:"press",u:"https://www.hydrocarbonprocessing.com/news/2026/12/polands-orlen-restores-operation-at-fuel-depots-after-cyberattack/"},
   secb:{n:"Security Boulevard OT news, 19 Dec",t:"secondary",u:"https://securityboulevard.com/2026/12/daily-ot-security-news-december-19-2026/"},
-  gizmo:{n:"GizmoTimes, 31 Dec (cites CSE statement and bank notice)",t:"secondary",u:"https://www.gizmotimes.com/news/italy-cse-banking-services-cyberattack-new-year-shutdown/61722"},
-  qz:{n:"Quartz, 23 Dec",t:"press",u:"https://qz.com/kansas-disaster-declaration-ai-cyberattack-unemployment-122326"},
-  heart:{n:"Heartlander News (detection date; not opened in full)",t:"press",u:"https://heartlandernews.com/kansas-declares-emergency-after-cyberattack-on-unemployment-system/"},
+  radiocor:{n:"Il Sole 24 Ore Radiocor, 31 Dec (quotes CSE's statement)",t:"wire",u:"https://www.borsaitaliana.it/borsa/notizie/radiocor/prima-pagina/dettaglio/consorzio-servizi-bancaricse-sospesi-servizi-online-per-manutenzione-straordinaria-nRC_31122026_1012_116347678.html"},
+  gizmo:{n:"GizmoTimes, 31 Dec (cites a client bank's notice)",t:"secondary",u:"https://www.gizmotimes.com/news/italy-cse-banking-services-cyberattack-new-year-shutdown/61722"},
   ouest:{n:"Ouest-France, 31 Dec",t:"press",u:"https://ouest-france.fr/societe/cyberattaque/cyberattaque-le-site-des-impots-ferme-de-maniere-preventive-jusquau-4-janvier-1c771904-050b-11f2-9efb-48a3d252f214"},
-  qaz:{n:"Qazinform, 24 Dec",t:"press",u:"https://qazinform.com/news/digital-lockdown-governments-restrict-online-services-over-christmas-amid-fears-of-ai-powered-cyberattacks-e7252a"},
+  asic:{n:"ASIC statement, 23 Dec",t:"official",u:"https://www.asic.gov.au/about-asic/news-centre/news-items/asic-statement-temporary-changes-to-asic-online-services"},
   marsh:{n:"Marsh advisory on incident response capacity",t:"official",u:"https://www.marsh.com/en/services/cyber-risk/insights/incident-response-capacity.html"},
   vagov:{n:"Governor of Virginia, EO 27 release",t:"official",u:"https://www.governor.virginia.gov/newsroom/news-releases/2026/december-releases/name-1131771-en.html"},
   ogun:{n:"Ogun Security, Maryland order fact check",t:"secondary",u:"https://www.ogunsecurity.com/post/us-state-cyber-emergency-maryland-fact-check"}
@@ -188,49 +195,52 @@ const SRC = {
 //   planned  = a scheduled shutdown; "end" is the announced reopening, not yet confirmed.
 // chosen: true when the owner took the service offline itself.
 // hand.state: yes | partial | ns (not stated in the sources read).
-// grade: A official or the organisation's own statement, opened · B wire or press, opened · C secondary, or a date from a report not opened in full.
+// grade: A = the start date AND the current status both come from the organisation's own or an official statement, opened.
+//        B = wire or established press, opened (including press quoting the organisation's statement).
+//        C = secondary source, or a date from a report not opened in full.
 const CASES = [
  {who:"Maryland unemployment system (BEACON)",sector:"Government",start:"2026-12-08",end:null,asof:"2026-12-30",status:"down",chosen:true,grade:"B",
-  what:"Portal taken offline to protect user data. New claims still cannot be filed and no restore timeline has been given.",
-  steps:["About 18 Dec: weekly certification reopened through three alternative routes."],
-  hand:{state:"yes",t:"Online form, phone line and in-person help for weekly certifications. More than 9,000 people paid nearly $7 million this way."},s:["cbsbal"]},
- {who:"Kansas unemployment system",sector:"Government",start:"2026-12-07",end:null,asof:"2026-12-23",status:"down",chosen:true,grade:"C",
-  what:"System stays offline after an attack the state says used AI. The start date is the reported detection date.",
-  steps:["21 Dec: state of disaster emergency declared."],
-  hand:{state:"partial",t:"No manual filing route reported. An executive order suspends the 14-day cutoff so claims can be filed retroactively."},s:["qz","heart"]},
+  what:"Portal offline after a cybersecurity incident. The department's FAQ says no projected timeline is available, and new claims cannot be filed. The 8 Dec start date comes from press, not from the state's own pages.",
+  steps:["18 Dec: alternative weekly certification launched (online form, phone, in person).","26 Dec: FAQ still lists new claims and employer account services as unavailable."],
+  hand:{state:"yes",t:"Weekly certifications by online form, phone and in person. More than 9,000 people paid nearly $7 million this way by 30 Dec."},s:["mdfaq","mdgov","cbsbal"]},
+ {who:"Kansas unemployment system",sector:"Government",start:"2026-12-08",end:null,asof:"2026-12-28",status:"down",chosen:true,grade:"A",
+  what:"Public access disabled on 8 Dec as a precaution, a day after suspicious activity was found. Services are returning in stages; the public website is still unavailable and there is no estimated date.",
+  steps:["19 Dec: pathway opened for existing claimants to file missed weekly certifications.","21 Dec: benefit payments resumed.","28 Dec: staff access restored; new claims accepted by phone."],
+  hand:{state:"yes",t:"New claims by phone and an alternative weekly certification path. 4,911 payments totalling $3,923,648 issued between 21 and 28 Dec. The two-week filing window is suspended so claims can be backdated."},s:["ksgov","kdol28"]},
  {who:"Omaha and Douglas County (shared IT)",sector:"Government",start:"2026-12-13",end:null,asof:"2026-12-22",status:"down",chosen:false,grade:"B",
   what:"Ransomware on the shared city and county network; officials confirm data was stolen. Restoration is tiered and services were still limited on 22 Dec.",
   steps:["14 Dec: Sheriff's Office restored most of its systems.","By 22 Dec: public buildings open with limited services; several Sheriff's services back online."],
   hand:{state:"partial",t:"Offices reopened with limited services. The Sheriff's Office stood up a replacement system with outside help."},s:["wowt"]},
- {who:"Orlando Health",sector:"Healthcare",start:"2026-12-20",end:null,asof:"2026-12-31",status:"down",chosen:true,grade:"B",
-  what:"Select systems shut down on the evening of 20 Dec. The records system was due to start returning on 31 Dec; completion is not confirmed.",
-  steps:["By 26 Dec: patient portal partly restored.","31 Dec: records system restoration planned to begin."],
-  hand:{state:"yes",t:"Pen and paper. Government agencies approved watermarked paper prescription forms. Imaging patients brought paper orders. Emergency rooms stayed open."},s:["bleep","wusf"]},
+ {who:"Orlando Health, core records system",sector:"Healthcare",start:"2026-12-20",end:"2026-12-31",asof:"2026-12-31",status:"partial",chosen:true,grade:"A",
+  what:"Systems taken offline on the evening of 20 Dec. Access to the core records system was restored on 31 Dec. Pharmacy, imaging and laboratory connections were still being rebuilt, and scheduling, bill payment and refill requests were last reported unavailable.",
+  steps:["24 Dec: patient portal access restored for existing accounts.","26 Dec: incident believed contained.","28 to 30 Dec: patient lists reloaded and reconciled.","31 Dec: core records system back."],
+  hand:{state:"yes",t:"Paper charting, to be scanned in from 4 Jan. Watermarked paper prescription pads, accepted by the State of Florida. Downtime procedures stayed in use for pharmacy, imaging and lab."},s:["ohup","bleep"]},
  {who:"Six states on CGI-hosted payroll and finance",sector:"Government",start:"2026-12-08",end:null,asof:"2026-12-19",status:"down",chosen:true,grade:"C",
   what:"Vendor took hosted systems offline after suspicious activity. One report says Arizona, Colorado, Iowa, Michigan, Utah and Wyoming were still offline on 19 Dec; a tracker says Iowa was back on 11 Dec. Both are kept.",
   steps:[],
   hand:{state:"yes",t:"Arizona and Utah paid payroll by going directly to the bank."},s:["ians","outb"]},
- {who:"Illinois state payments (CGI-hosted)",sector:"Government",start:"2026-12-08",end:"2026-12-11",asof:"2026-12-19",status:"restored",chosen:true,grade:"C",
-  what:"Payroll system back online on 11 Dec. A tracker gives midday 12 Dec for the accounting system.",
-  steps:[],hand:{state:"ns",t:""},s:["ians","outb"]},
+ {who:"Illinois state accounting and payments (CGI-hosted)",sector:"Government",start:"2026-12-08",end:"2026-12-12",asof:"2026-12-15",status:"restored",chosen:true,grade:"A",
+  what:"System went offline when the hosting vendor shut its servers, and came back midday on 12 Dec. One trade report gives 11 Dec; the Comptroller's own release says 12 Dec.",
+  steps:["10 Dec: restoration under way.","12 Dec: back online.","15 Dec: payroll deposits expected to begin."],
+  hand:{state:"yes",t:"An interim process paid state payroll outside the system by sending payroll files to the state's lead bank."},s:["ilc11","ilc15"]},
  {who:"SANFELICE 1893 Banca Popolare (CSE client)",sector:"Banking and payments",start:"2026-12-25",end:"2026-12-28",asof:"2026-12-31",status:"restored",chosen:true,grade:"C",
   what:"Mobile and internet banking suspended after an attack on a shared supplier, then restored.",
   steps:[],hand:{state:"partial",t:"Cash machines and card payments were expected to keep working."},s:["gizmo"]},
- {who:"LG Energy Solution (all plants)",sector:"Manufacturing",start:"2026-12-06",end:"2026-12-08",asof:"2026-12-08",status:"partial",chosen:true,grade:"C",
-  what:"Company-wide production shutdown after an attack. Seven of 15 plants resumed on 7 Dec and most had restarted by 8 Dec.",
-  steps:["7 Dec: 7 of 15 plants resumed."],hand:{state:"ns",t:""},s:["cybermag","sting"]},
- {who:"Orlen fuel depots (Poland)",sector:"Energy",start:"2026-12-17",end:"2026-12-18",asof:"2026-12-19",status:"partial",chosen:true,grade:"C",
-  what:"Refinery disconnected from IT; gas trading halted and fuel release disrupted. All depots were back the next day. No restore date is given for gas trading or card payments.",
-  steps:[],hand:{state:"partial",t:"The refinery and energy plants ran normally. A station that could not take cards accepted cash."},s:["secb"]},
- {who:"CSE client banks, online banking (Italy)",sector:"Banking and payments",start:"2026-12-31",end:"2027-01-04",asof:"2026-12-31",status:"planned",chosen:true,grade:"C",
-  what:"Scheduled shutdown of internet-facing services for 85 hours after a Christmas attack on the provider.",
-  steps:[],hand:{state:"partial",t:"Cash machines and card payments expected to stay available, per one client bank's notice."},s:["gizmo"]},
+ {who:"LG Energy Solution (all plants)",sector:"Manufacturing",start:"2026-12-06",end:"2026-12-08",asof:"2026-12-08",status:"partial",chosen:true,grade:"B",
+  what:"Network shut down preemptively after an attack, halting every plant. The company said 13 of 15 plants were producing again by 8 a.m. on 8 Dec.",
+  steps:["7 Dec: 7 of 15 plants resumed.","8 Dec: 13 of 15 resumed."],hand:{state:"ns",t:""},s:["tc"]},
+ {who:"Orlen fuel depots and card payments (Poland)",sector:"Energy",start:"2026-12-17",end:"2026-12-18",asof:"2026-12-19",status:"partial",chosen:true,grade:"B",
+  what:"Refinery disconnected from IT; gas trading halted and fuel release disrupted. The company said all affected depots were back and stations were taking cards on 18 Dec. No restore date is given for gas trading.",
+  steps:[],hand:{state:"partial",t:"The refinery and energy plants ran normally. A station that could not take cards accepted cash."},s:["hp","secb"]},
+ {who:"CSE client banks, online banking (Italy)",sector:"Banking and payments",start:"2026-12-31",end:"2027-01-04",asof:"2026-12-31",status:"planned",chosen:true,grade:"B",
+  what:"Scheduled closure of internet-facing services from 18:00 on 31 Dec to 07:00 on 4 Jan, described by the provider as precautionary maintenance after a Christmas attack.",
+  steps:[],hand:{state:"partial",t:"Cash machines and card payments expected to stay available, per one client bank's notice."},s:["radiocor","gizmo"]},
  {who:"French tax portal (DGFiP)",sector:"Government",start:"2026-12-31",end:"2027-01-04",asof:"2026-12-31",status:"planned",chosen:true,grade:"B",
   what:"Portal closed as a preventive measure until the morning of 4 Jan.",
   steps:[],hand:{state:"ns",t:""},s:["ouest"]},
- {who:"ASIC online services (Australia)",sector:"Government",start:"2026-12-23",end:"2027-01-04",asof:"2026-12-24",status:"planned",chosen:true,grade:"B",
-  what:"Corporate regulator suspended online services on security advice until 9 a.m. on 4 Jan.",
-  steps:[],hand:{state:"partial",t:"No manual route reported. Late fees for affected filings are waived."},s:["qaz"]}
+ {who:"ASIC online services (Australia)",sector:"Government",start:"2026-12-23",end:"2027-01-04",asof:"2026-12-23",status:"planned",chosen:true,grade:"A",
+  what:"Registers, portals and transactional services suspended from 5 p.m. on 23 Dec to 9 a.m. on 4 Jan on national security-agency advice.",
+  steps:[],hand:{state:"partial",t:"No manual route. The regulator will take no action and charge no late fees for deadlines missed because of the suspension."},s:["asic"]}
 ];
 
 // Responder capacity and outside help. Each needs a source key.
@@ -239,17 +249,20 @@ const HELP = [
  {h:"A place on an insurer's panel is not a reserved team",t:"Retainer clients often get priority under a contracted response time; others are served on a best-efforts basis and may be referred elsewhere.",s:["marsh"]},
  {h:"National Guard as surge capacity",t:"Virginia activated Guard members and authorised emergency procurement under Executive Order 27.",s:["vagov"]},
  {h:"Contractor backlog named in an emergency order",t:"Maryland's order is reported to say vendor backlogs left the state unable to deploy contractors at the scale it needs.",s:["ogun"]},
- {h:"Vendors sent equipment",t:"Orlando Health's records vendor provided 400 Chromebooks during the disruption.",s:["bleep"]},
+ {h:"Vendors sent equipment",t:"Orlando Health's records vendor delivered 400 Chromebooks and led the core system restoration.",s:["ohup"]},
  {h:"Law enforcement and carriers",t:"In Omaha the FBI is investigating, and two outside firms helped the Sheriff's Office stand up a new system.",s:["wowt"]},
+ {h:"The bank as a fallback",t:"Illinois paid state payroll during its outage by sending payroll files straight to the state's lead bank.",s:["ilc15"]},
  {h:"Precaution caused the outages",t:"The Swiss national cyber centre reported that none of the attacks it knew of caused an outage by itself; disruption came where systems were taken offline as a precaution. It recommends non-digital fallbacks.",s:["secb"]}
 ];
 
 const OPEN = [
- "Confirm from each organisation's own statement: Maryland, Kansas, Orlando Health, Omaha, Orlen, LG Energy Solution (would raise them to grade A).",
- "CGI: resolve the conflict on Iowa (back 11 Dec per a tracker, still offline 19 Dec per IANS) and find restore dates for the other five states.",
+ "Maryland: find the state's own statement of the date BEACON went offline (would raise it to grade A).",
+ "Omaha: the city's own incident page would not load from here; its dated updates should replace the press source.",
+ "LG Energy Solution and Orlen: open the company filing or release itself. One secondary report says LG's last plant restarted on 9 Dec.",
+ "CGI: resolve the conflict on Iowa (back 11 Dec per a tracker, still offline 19 Dec per IANS) and find restore dates for the other five states from each state's own office.",
+ "French tax portal and SANFELICE: find the organisation's own notice.",
  "Marsh advisory date: the page shows 11/12/2026. Some outlets report 11 December, others 12 November.",
- "Candidates without a dated start or end yet: Bank of Valletta (payments disrupted three days), Transnet ports, New Jersey unemployment site (reported fully restored 18 Dec), City of Alamogordo, France Titres.",
- "The City of Omaha's own incident page would not load from here; its dated updates should replace the press source."
+ "Candidates without a dated start or end yet: Bank of Valletta, Transnet ports, New Jersey unemployment site, City of Alamogordo, France Titres."
 ];
 /* ============ END OF EDIT BLOCK ============ */
 
