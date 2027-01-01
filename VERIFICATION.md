@@ -87,3 +87,5 @@ This page is held to a different standard from the main board and says so on the
 - **Secondary or tracker sourced, to confirm:** the Maryland, Missouri, Kansas and Wyoming orders; CISA alert details; Italy incident counts; the ISMG count of 18 institutions; all city and county rows.
 - **Future-cast.** Probabilities are analyst estimates with a resolve date and test. They are judgment, not sourced values, and are labelled that way.
 - **Open items** are listed in the page's Data checks panel.
+
+**Update 2027-01-01 (second build).** Added supplier-concentration, industry-impact, regulatory-clock and question sections. The December column of the industry table is sourced and linked; the 12-month and 24 to 36-month columns are analyst judgment and labelled so. The unemployment-system figure now shows both counts (AP: at least 17 states; Kansas order: more than 30). The CGI vendor shutdown is logged as a separate incident from the unemployment-system attacks, as reported.

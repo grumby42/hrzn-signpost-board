@@ -127,6 +127,12 @@ body.present{font-size:16px}
 </div>
 
 <div class="card">
+  <h2>One supplier, many victims</h2>
+  <p class="note">The strongest pattern in the log: a shared vendor fails or shuts down and everyone behind it goes with it.</p>
+  <div class="scroll"><table id="vendors"></table></div>
+</div>
+
+<div class="card">
   <h2>Claim check: the "shutdowns are beginning" post</h2>
   <p class="note">What the circulating post says against what the reporting in the source list shows.</p>
   <div class="scroll"><table id="claims"></table></div>
@@ -136,6 +142,20 @@ body.present{font-size:16px}
   <h2>Future-cast <span class="tag">judgment, not fact</span></h2>
   <p class="note">Probabilities are analyst estimates made on the build date from the events logged here. Each has a resolve date and a test so it can be scored later. They are not sourced figures.</p>
   <div id="forecasts"></div>
+</div>
+
+<div class="card">
+  <h2>Industry impact <span class="tag">December column sourced · later columns are judgment</span></h2>
+  <p class="note">What happened in December, what it plausibly means over 12 months and over 24 to 36 months, and the first question to put to a client in that industry.</p>
+  <div class="scroll"><table id="industry"></table></div>
+  <h2 style="margin-top:14px">Regulatory clock</h2>
+  <div class="scroll"><table id="regs"></table></div>
+</div>
+
+<div class="card">
+  <h2>Ten questions that turn incidents into decisions</h2>
+  <p class="note">Work each one the same way: event, mechanism, our exposure, the decision, the number that tracks it.</p>
+  <div class="scroll"><table id="questions"></table></div>
 </div>
 
 <div class="card">
@@ -159,8 +179,8 @@ body.present{font-size:16px}
 
 <script>
 /* ============ EDIT THIS BLOCK TO UPDATE THE BOARD ============ */
-const BUILD = "HRZN-20270101-2259Z";
-const STAMP = "2027-01-01 22:59 UTC";
+const BUILD = "HRZN-20270101-2303Z";
+const STAMP = "2027-01-01 23:03 UTC";
 const ASOF  = "2027-01-01";
 
 // type: official | wire | press | secondary | tracker
@@ -187,14 +207,35 @@ const SRC = {
   newswav:{n:"Newswav (cites Liberty Times)",t:"secondary",u:"https://newswav.com/article/biggest-cyberattacks-of-2026-from-a-6-3b-crypto-heist-to-ai-raids-A2701_p4nrhi"},
   cat:{n:"Cyber Attack Tracker, December list",t:"tracker",u:"https://cyberattacktracker.com/cyberattacks/2026-12/"},
   hack:{n:"HackTracking, December list",t:"tracker",u:"https://hacktracking.com/month/2026-12/"},
+  cbs:{n:"CBS News, Virginia fifth state",t:"press",u:"https://cbsnews.com/news/virginia-cyberattack-emergency-ai-unemployment-systems"},
+  qz:{n:"Quartz, Kansas disaster declaration",t:"press",u:"https://qz.com/kansas-disaster-declaration-ai-cyberattack-unemployment-122326"},
+  ogun:{n:"Ogun Security, Maryland order fact check",t:"secondary",u:"https://www.ogunsecurity.com/post/us-state-cyber-emergency-maryland-fact-check"},
+  oca:{n:"Open Class Actions, unemployment systems and CGI",t:"secondary",u:"https://openclassactions.com/news/data-breaches/state-unemployment-systems-cyberattack-december-2026.php"},
+  offl:{n:"Offline Theory, CGI outage vs unemployment attacks",t:"secondary",u:"https://offlinetheory.github.io/article/state-unemployment-cgi-payment-outage-december-2026/"},
+  bleep:{n:"BleepingComputer, Orlando Health",t:"press",u:"https://www.bleepingcomputer.com/news/security/orlando-health-confirms-ai-powered-artex-cyberattack/"},
+  hackread:{n:"Hackread, Orlando Health scale",t:"press",u:"https://hackread.com/artex-cyberattack-disrupts-orlando-health-network"},
+  cybermag:{n:"Cyber Magazine, LG Energy Solution",t:"press",u:"https://cybermagazine.com/news/from-toyota-to-rakuten-how-hacks-are-disrupting-global-ops"},
+  secb:{n:"Security Boulevard OT news, Orlen",t:"press",u:"https://securityboulevard.com/2026/12/daily-ot-security-news-december-19-2026/"},
+  devto:{n:"DEV Community summary of The Next Web tally",t:"secondary",u:"https://dev.to/muhammad_rauf_94e46dca55a/four-continents-hit-in-one-month-what-the-december-2026-ai-cyberattack-wave-demands-from-40eb"},
+  insbiz:{n:"Insurance Business, Marsh and Aon claims",t:"press",u:"https://www.insurancebusinessmag.com/us/news/cyber/141-claims-in-one-week-ai-cyberattacks-push-us-insurance-market-to-breaking-point-601667.aspx"},
+  insj:{n:"Insurance Journal, S&P premium outlook",t:"press",u:"https://www.insurancejournal.com/news/international/2026/12/21/896628.htm"},
+  lex:{n:"Lexology, CIRCIA status",t:"press",u:"https://www.lexology.com/library/detail.aspx?g=9287589b-2902-4222-a3c7-073486e76789"},
+  ec:{n:"European Commission, CRA implementation",t:"official",u:"https://digital-strategy.ec.europa.eu/en/factpages/cyber-resilience-act-implementation"},
+  deloitte:{n:"Deloitte, CRA dates",t:"secondary",u:"https://www.deloitte.com/be/en/services/consulting/research/cyber-resilience-act.html"},
+  cyble:{n:"Cyble, Europe 2027 compliance",t:"secondary",u:"https://cyble.com/blog/europe-2027-cyber-compliance/"},
   sect:{n:"16sectors, US 2026 list",t:"tracker",u:"https://www.16sectors.org/lists/country/united-states/2026"}
 };
 
-// tier: city | state | nation | finance | null (context only, not counted in the heatmap)
+// tier: city | state | nation | finance | private | null (context only, not counted in the heatmap)
 // k (response types): attack | shutdown | emergency | guard | manual | alert
 const EVENTS = [
  {d:"2026-11-30",tier:"nation",k:["alert"],p:"United States",x:"CISA warns that attackers are using AI-driven 'agentic offensive frameworks' against federal, state and local government and critical infrastructure; names five tools.",s:["cisa"]},
- {d:"2026-12-04",tier:"state",k:["attack"],p:"United States, multiple states",x:"Attacks on state unemployment systems begin; the Kansas proclamation says more than 30 states were affected.",s:["gos"]},
+ {d:"2026-12-04",tier:"state",k:["attack"],p:"United States, multiple states",x:"Attacks on state unemployment systems begin. AP counted at least 17 states; the Kansas order says more than 30.",s:["cbs","qz"]},
+ {d:"2026-12-06",tier:"private",k:["attack","shutdown"],p:"LG Energy Solution (manufacturing)",x:"Battery maker halts production at all global plants after an external attack; most restart by 8 Dec.",s:["cybermag","sting"]},
+ {d:"2026-12-08",tier:"private",k:["shutdown"],p:"CGI (state payroll and finance vendor)",x:"Vendor takes hosted state payment systems offline after suspicious activity; payroll systems down in Arizona, Illinois, Iowa and Wyoming. Reported as separate from the unemployment attacks.",s:["oca","offl"]},
+ {d:"2026-12-10",tier:"private",k:["attack"],p:"Changi Airport Group (aviation)",x:"Booking data including passport information of about 1.7 million passengers exposed.",s:["newswav"]},
+ {d:"2026-12-17",tier:"private",k:["attack","shutdown"],p:"Orlen (energy, Poland)",x:"Plock refinery disconnected from IT systems, gas trading halted and fuel release at depots disrupted; refineries kept running.",s:["secb","sting"]},
+ {d:"2026-12-20",tier:"private",k:["attack","shutdown","manual"],p:"Orlando Health (healthcare)",x:"28-hospital system takes IT offline after an attack it attributes to the ARTEX AI tool; staff work on pen and paper; restoration begins 31 Dec.",s:["bleep","hackread"]},
  {d:"2026-12-08",tier:null,k:[],p:"Global",x:"Microsoft patches a CVSS 9.8 ASP.NET / .NET Framework flaw that researchers call NemesIIS.",s:["csa"]},
  {d:"2026-12-09",tier:null,k:[],p:"Global",x:"Exploitation of that flaw seen in the wild, one day after the patch; CISA adds it to its Known Exploited Vulnerabilities catalog.",s:["csa"]},
  {d:"2026-12-09",tier:"nation",k:["attack"],p:"Taiwan",x:"At least 60 government websites attacked within 48 hours of the patch, per Liberty Times.",s:["newswav"]},
@@ -249,9 +290,10 @@ const WINDOWS = [
 const TILES = [
  {n:"5",l:"US states with a new cyber emergency in December",b:"Maryland, Missouri, Kansas, Wyoming, Virginia. Louisiana's renewal since 2019 not counted.",s:"techbag"},
  {n:"1 day",l:"Patch to exploitation",b:"ASP.NET flaw patched 8 Dec, exploited in the wild 9 Dec.",s:"csa"},
- {n:"30+",l:"US states hit by unemployment-system attacks",b:"Figure from the Kansas emergency proclamation.",s:"gos"},
+ {n:"17 to 30+",l:"US states hit by unemployment-system attacks",b:"AP counted at least 17. The Kansas order says more than 30.",s:"cbs"},
  {n:"18",l:"Financial institutions that shut online services in December",b:"In at least 15 countries, per an ISMG briefing. 15 reported an attack or suspicious activity.",s:"ismg"},
  {n:"1,422",l:"Italy confirmed-impact incidents, Oct to 28 Dec",b:"Against 137 a year earlier, about 10 times higher. Secondary report of national figures.",s:"partit"},
+ {n:"141",l:"US cyber insurance claims at Marsh in one December week",b:"Against a weekly average of 13 recorded in May, more than 10 times higher.",s:"insbiz"},
  {n:"$12M",l:"Virginia emergency funding ceiling",b:"45-day order, 31 Dec to 14 Feb.",s:"vagov"}
 ];
 
@@ -278,7 +320,53 @@ const FORECASTS = [
  {q:"Officials publicly attribute the December wave to a single actor by 31 Mar",p:15,by:"2027-03-31",why:"CISA describes widely available frameworks exploiting known flaws, which points to many actors, not one.",test:"Government attribution statement naming one actor for the wave."}
 ];
 
+// One supplier, many victims
+const VENDORS = [
+ {v:"CSE (Italy)",role:"Shared banking IT provider",reach:"200+ banks and intermediaries, about 5 million users",how:"Attacked at Christmas, then switched off client channels for 85 hours.",s:["gizmo","spazio"]},
+ {v:"Third-party payment firms (China)",role:"Links between companies and banks",reach:"50+ firms' settlement accounts",how:"Attack on payment links; banks answered with manual checks.",s:["caixin","reuters"]},
+ {v:"Unemployment-system software vendor (unnamed)",role:"Claims and tax platforms for US states",reach:"17 to 30+ states",how:"South Carolina says a previously unknown flaw in a vendor's software was used; Kansas says its system is vendor-maintained.",s:["oca","cbs"]},
+ {v:"CGI Advantage (US)",role:"Hosted state payroll and finance",reach:"4 states' payroll named, plus Michigan's finance system",how:"Vendor shut down as a precaution after suspicious activity on 8 Dec.",s:["oca","offl"]},
+ {v:"Apexx (payments)",role:"Payments firm for airlines",reach:"575,000 Ryanair and Jet2 passengers",how:"Passenger data exposed through the payments firm.",s:["devto"]},
+ {v:"DOTComm (Nebraska)",role:"Shared city and county IT",reach:"Omaha and Douglas County",how:"One attack closed offices in both governments.",s:["cat"]},
+ {v:"Brandt Information Services",role:"Hosts Virginia's outdoor licensing site",reach:"1 state agency named",how:"Vendor attack cited in Virginia's emergency order.",s:["techbag"]}
+];
+
+// dec = sourced fact. now / y1 / y3 = analyst judgment.
+const INDUSTRY = [
+ {i:"State and local government",dec:"Five state emergencies; benefit, licensing and city systems offline.",s:["cbs","techbag"],y1:"More declarations. Shared-service vendors face contract and audit pressure. Guard cyber teams become a standing resource.",y3:"Planned offline windows written into continuity plans. Old benefit systems replaced or walled off.",ask:"Which public services can we deliver by hand for two weeks?"},
+ {i:"Banking and payments",dec:"Channel shutdowns in Italy, Belgium and the Netherlands; manual payment checks in China.",s:["reuters","gizmo"],y1:"Supervisors ask whether a bank can run three days without its online channel. Shared IT providers come under direct scrutiny.",y3:"DORA's first threat-led testing cycle closes January 2028. Degraded-mode banking becomes a design requirement.",ask:"If our core provider goes dark, what still works for customers?"},
+ {i:"Healthcare",dec:"Orlando Health took IT offline across its hospitals and ran on pen and paper for over a week.",s:["bleep","hackread"],y1:"Downtime procedures drilled for weeks, not hours. Cloud practice-software vendors treated as single points of failure.",y3:"Boards and insurers want proof that care continues without the records system.",ask:"How many days can we treat patients safely on paper?"},
+ {i:"Manufacturing",dec:"LG Energy Solution halted every plant worldwide to contain an attack.",s:["cybermag","sting"],y1:"Work to let plants keep running while office IT is down.",y3:"EU Cyber Resilience Act product rules apply from 11 Dec 2027 for makers of connected products.",ask:"Can the line run if the office network is cut off?"},
+ {i:"Energy",dec:"Orlen cut a refinery off from IT and halted gas trading; physical operations continued.",s:["secb"],y1:"Trading, payments and dispatch identified as the weak edge around protected plant systems.",y3:"Incident reporting duties under CIRCIA once its final rule takes effect.",ask:"Which commercial systems would stop us selling what we can still produce?"},
+ {i:"Aviation and travel",dec:"Changi Airport passenger data exposed; airline passenger data exposed through a payments firm.",s:["newswav","devto"],y1:"Booking and payment providers audited harder. Holiday staffing plans change.",y3:"Passenger-data systems separated further from operational systems.",ask:"Which third party holds our passengers' identity data?"},
+ {i:"Retail and logistics",dec:"Large customer-record exposures at retailers; port operations stalled at Transnet.",s:["devto","cybermag"],y1:"Peak-season change freezes and on-call staffing become board topics.",y3:"Customer-data minimisation, so less is exposed when a breach happens.",ask:"What is a day of lost peak trading worth?"},
+ {i:"Insurance buyers, all industries",dec:"Marsh logged 141 US cyber claims in a week; brokers say insurers raised premiums within days.",s:["insbiz"],y1:"Renewals turn on limits, exclusions and proof of controls, not only price.",y3:"S&P expects premiums up as much as 5% in 2027 and 5 to 10% in 2028. Limits for widespread events tighten.",ask:"What does our policy pay in an event that hits thousands of firms at once?"},
+ {i:"Small professional firms (law, clinics, accounting)",dec:"No December event logged on this board.",s:[],y1:"Exposure arrives through their software vendors, bank and insurer. Client security questionnaires get harder.",y3:"Firms that cannot show basic controls lose contracts or cover.",ask:"Which three vendors could stop us working tomorrow?"}
+];
+
+const REGS = [
+ {d:"Since 11 Sep 2026",t:"EU Cyber Resilience Act reporting duties for exploited vulnerabilities and severe incidents apply.",s:["ec","deloitte"]},
+ {d:"Early 2027, date not set",t:"US CIRCIA final rule expected; in White House review since 1 Oct 2026. As proposed: 72 hours to report incidents, 24 hours for ransom payments, effective at least 60 days after publication.",s:["lex"]},
+ {d:"11 Dec 2027",t:"EU Cyber Resilience Act applies in full to connected products.",s:["ec","deloitte"]},
+ {d:"Jan 2028",t:"EU DORA: first three-year threat-led penetration testing cycle closes for significant financial entities.",s:["cyble"]}
+];
+
+// The question, the number that answers it, and the December example
+const QUESTIONS = [
+ {q:"What can we not operate without, and how long can we run it by hand?",m:"Hours of tested manual operation for each critical service.",ex:"Omaha police worked on paper; Orlando Health ran on pen and paper; Chinese banks went back to manual checks."},
+ {q:"Which single supplier takes us down if it goes dark?",m:"Number of critical functions that depend on each vendor.",ex:"One provider, CSE, took 200+ Italian banks' online channels offline."},
+ {q:"How fast do we fix what faces the internet?",m:"Days from patch release to patch applied on internet-facing systems.",ex:"The .NET flaw was exploited one day after its patch."},
+ {q:"Who can pull the plug, and on what trigger?",m:"A named decision owner and written criteria for disconnecting.",ex:"ASIC, the French tax authority and LG Energy Solution all chose to disconnect."},
+ {q:"If our incident-response firm is busy, who shows up?",m:"Contracted response time, and a second source.",ex:"Maryland's order says vendor backlogs left the state unable to deploy contractors at the scale needed."},
+ {q:"What do we owe regulators and customers, and by what hour?",m:"Reporting deadlines mapped to a named owner.",ex:"CIRCIA proposes 72 hours; EU product rules already require reports."},
+ {q:"What does our insurance pay in a widespread event?",m:"Limits, exclusions and required controls in the current policy.",ex:"Marsh saw 141 claims in one week against a usual 13."},
+ {q:"How would we know within the hour?",m:"Share of critical systems sending logs that someone watches.",ex:"Kansas found suspicious activity on 7 Dec and declared on 21 Dec."},
+ {q:"What did our last test prove?",m:"Date and result of the last restore test and tabletop exercise.",ex:"India's central bank asked banks to run more than two dozen attack scenarios."},
+ {q:"What does a day offline cost?",m:"Revenue, penalties and obligations missed per day of downtime.",ex:"CSE's shutdown lasted 85 hours; Kansas claimants waited nearly two weeks."}
+];
+
 const OPEN = [
+ "Name the unemployment-system software vendor (not named in sources read).",
  "Name the second Swiss canton (reported, not named in sources read).",
  "CSE client count: 'more than 200' in most reports, 223 in one citing the CEO.",
  "French tax portal reopening: 4 Jan per DGFiP, 5 Jan per one outlet.",
@@ -291,10 +379,10 @@ const $=id=>document.getElementById(id);
 const D=s=>new Date(s+"T00:00:00Z");
 const fmt=s=>D(s).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
 const today=new Date();
-const TIER={city:"City / county",state:"State / canton",nation:"National",finance:"Financial sector"};
+const TIER={city:"City / county",state:"State / canton",nation:"National",finance:"Financial sector",private:"Other private sector"};
 const KIND={attack:"Confirmed attack",shutdown:"Precautionary shutdown",emergency:"Emergency declared",guard:"Guard activated",manual:"Manual fallback",alert:"Alert or warning"};
 const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const srcLinks=a=>'<span class="src">'+a.map(k=>`<a href="${SRC[k].u}" target="_blank" rel="noopener" title="${esc(SRC[k].n)}">${esc(SRC[k].n.split(",")[0])}</a>`).join("")+"</span>";
+const srcLinks=a=>'<span class="src">'+a.map(k=>`<a href="${SRC[k].u}" target="_blank" rel="noopener" title="${esc(SRC[k].n)}">${esc(SRC[k].n.split(/,| \(/)[0])}</a>`).join("")+"</span>";
 
 $("build").textContent=BUILD; $("stamp").textContent=STAMP; $("asof").textContent=fmt(ASOF)+" 2027";
 $("now").textContent=today.toISOString().slice(0,16).replace("T"," ")+" UTC";
@@ -303,7 +391,7 @@ $("now").textContent=today.toISOString().slice(0,16).replace("T"," ")+" UTC";
 (function(){
   const nShut=WINDOWS.filter(w=>w.type==="shutdown").length, nEm=WINDOWS.filter(w=>w.type==="emergency").length;
   const jan4=WINDOWS.filter(w=>w.e==="2027-01-04").length;
-  $("summary").innerHTML=`<b>Summary.</b> ${nEm} US states are under new cyber emergency orders and ${nShut} logged shutdowns are precautionary and time-boxed, so the story is defenders choosing to disconnect, not systems being knocked out. ${jan4} of those windows end on 4 Jan, which makes that morning the first real signpost.`;
+  $("summary").innerHTML=`<b>Summary.</b> ${nEm} US states are under new cyber emergency orders and ${nShut} logged shutdowns are precautionary and time-boxed, so the dominant response is defenders choosing to disconnect. ${jan4} of those windows end on 4 Jan, which makes that morning the first real signpost.`;
 })();
 
 /* tiles */
@@ -347,9 +435,9 @@ $("tiles").innerHTML=TILES.map(t=>`<div class="tile"><div class="n">${t.n}</div>
 
 /* clocks */
 $("clocks").innerHTML=WINDOWS.filter(w=>w.type==="emergency").map(w=>{
-  if(!w.e) return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><b>${w.n}</b><span class="sub">from ${fmt(w.s)}, no end date</span></div><div class="bar"><i class="o" style="width:100%;opacity:.35"></i></div></div>`;
+  if(!w.e) return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 8px"><b>${w.n}</b><span class="sub">from ${fmt(w.s)}, no end date</span></div><div class="bar"><i class="o" style="width:100%;opacity:.35"></i></div></div>`;
   const tot=D(w.e)-D(w.s), el=Math.min(tot,Math.max(0,today-D(w.s))), pc=Math.round(el/tot*100), left=Math.max(0,Math.ceil((D(w.e)-today)/864e5));
-  return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><b>${w.n}</b><span class="sub">${pc}% elapsed · ${left} days left · ends ${fmt(w.e)}</span></div><div class="bar"><i class="o" style="width:${pc}%"></i></div></div>`;
+  return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 8px"><b>${w.n}</b><span class="sub">${pc}% elapsed · ${left} days left · ends ${fmt(w.e)}</span></div><div class="bar"><i class="o" style="width:${pc}%"></i></div></div>`;
 }).join("");
 
 /* claims */
@@ -358,6 +446,15 @@ $("clocks").innerHTML=WINDOWS.filter(w=>w.type==="emergency").map(w=>{
   $("claims").innerHTML="<tr><th>Post says</th><th>Verdict</th><th>Reporting shows</th></tr>"+CLAIMS.map(c=>
    `<tr><td style="min-width:200px"><b>${esc(c.c)}</b></td><td><span class="pill"><i class="dot" style="background:${V[c.v][0]}"></i>${V[c.v][1]}</span></td><td>${esc(c.r)}<br>${srcLinks(c.s)}</td></tr>`).join("");
 })();
+
+/* vendors, industry, regs, questions */
+$("vendors").innerHTML="<tr><th>Supplier</th><th>Role</th><th>Downstream reach</th><th>What happened</th></tr>"+VENDORS.map(v=>
+ `<tr><td><b>${esc(v.v)}</b></td><td>${esc(v.role)}</td><td><b>${esc(v.reach)}</b></td><td>${esc(v.how)}<br>${srcLinks(v.s)}</td></tr>`).join("");
+$("industry").innerHTML="<tr><th>Industry</th><th>December 2026</th><th>Next 12 months</th><th>24 to 36 months</th><th>First question to ask</th></tr>"+INDUSTRY.map(r=>
+ `<tr><td style="min-width:130px"><b>${esc(r.i)}</b></td><td style="min-width:190px">${esc(r.dec)}<br>${srcLinks(r.s)}</td><td style="min-width:190px">${esc(r.y1)}</td><td style="min-width:190px">${esc(r.y3)}</td><td style="min-width:170px"><i>${esc(r.ask)}</i></td></tr>`).join("");
+$("regs").innerHTML=REGS.map(r=>`<tr><td style="white-space:nowrap"><b>${esc(r.d)}</b></td><td>${esc(r.t)} ${srcLinks(r.s)}</td></tr>`).join("");
+$("questions").innerHTML="<tr><th>#</th><th>Question</th><th>The number that answers it</th><th>December example</th></tr>"+QUESTIONS.map((q,i)=>
+ `<tr><td>${i+1}</td><td style="min-width:200px"><b>${esc(q.q)}</b></td><td style="min-width:180px">${esc(q.m)}</td><td style="min-width:200px">${esc(q.ex)}</td></tr>`).join("");
 
 /* forecasts */
 $("forecasts").innerHTML=FORECASTS.map(f=>{
@@ -382,9 +479,9 @@ $("forecasts").innerHTML=FORECASTS.map(f=>{
 
 /* data checks */
 (function(){
-  const used={}; EVENTS.forEach(e=>e.s.forEach(k=>used[k]=(used[k]||0)+1)); CLAIMS.forEach(c=>c.s.forEach(k=>used[k]=used[k]||0)); TILES.forEach(t=>used[t.s]=used[t.s]||0);
+  const used={}; EVENTS.forEach(e=>e.s.forEach(k=>used[k]=(used[k]||0)+1)); CLAIMS.forEach(c=>c.s.forEach(k=>used[k]=used[k]||0)); TILES.forEach(t=>used[t.s]=used[t.s]||0); [VENDORS,INDUSTRY,REGS].forEach(a=>a.forEach(r=>r.s.forEach(k=>used[k]=used[k]||0)));
   const P={official:["var(--good)","✓ Primary"],wire:["var(--good)","✓ Wire"],press:["var(--warn)","◐ Press"],secondary:["var(--serious)","◔ Secondary, verify"],tracker:["var(--serious)","◔ Tracker, verify"]};
-  $("checks").innerHTML="<tr><th>Source</th><th>Status</th><th>Log entries</th></tr>"+Object.keys(SRC).filter(k=>k in used).map(k=>
+  $("checks").innerHTML="<tr><th>Source</th><th>Status</th><th>Event-log entries</th></tr>"+Object.keys(SRC).filter(k=>k in used).map(k=>
    `<tr><td><a href="${SRC[k].u}" target="_blank" rel="noopener">${esc(SRC[k].n)}</a></td><td><span class="pill"><i class="dot" style="background:${P[SRC[k].t][0]}"></i>${P[SRC[k].t][1]}</span></td><td>${used[k]}</td></tr>`).join("");
   $("open").innerHTML="<b>Open items</b><ol style='margin:6px 0 0;padding-left:20px'>"+OPEN.map(o=>`<li>${esc(o)}</li>`).join("")+"</ol>";
 })();
