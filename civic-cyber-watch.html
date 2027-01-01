@@ -95,6 +95,11 @@ details>summary{cursor:pointer;font-size:12px;color:var(--muted)}
 .big{width:14px;height:14px;border-radius:50%;display:inline-block;background:var(--s1)}
 .big.off{background:transparent;border:1.5px solid var(--border)}
 .qn{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--s1);color:#fff;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.dep th{white-space:normal;vertical-align:bottom;max-width:92px;text-align:center;font-size:10.5px;line-height:1.2}
+.dep th.g{border-bottom:2px solid var(--s1);color:var(--text)}
+.dep td{text-align:center;padding:5px 6px}
+.dep td:first-child,.dep th:first-child{text-align:left;white-space:nowrap}
+.dep tr.tot td{font-weight:700;border-top:1px solid var(--border)}
 .seg{display:flex;gap:2px;height:16px;border-radius:4px;overflow:hidden}
 .src a{margin-right:6px;font-size:11px;color:var(--muted)}
 footer{color:var(--muted);font-size:11px;padding:6px 2px 24px}
@@ -164,6 +169,18 @@ body.present{font-size:16px}
 </div>
 
 <div class="card">
+  <h2>Who shares what</h2>
+  <p class="note">A dot means a source ties that victim to that vendor, software flaw or attack tool. An empty cell means not disclosed. A named vendor is not an accused vendor.</p>
+  <div class="scroll"><table class="dep" id="dep"></table></div>
+</div>
+
+<div class="card">
+  <h2>Logged events per week, by sector</h2>
+  <p class="note">Counts from this board's log, not a census. Weeks before 1 Jan 2027 were filled in one pass, so read the trend from here forward.</p>
+  <div class="cards" id="trend" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"></div>
+</div>
+
+<div class="card">
   <h2>Claim check: the "shutdowns are beginning" post</h2>
   <div class="cards" id="claims"></div>
 </div>
@@ -212,8 +229,8 @@ body.present{font-size:16px}
 
 <script>
 /* ============ EDIT THIS BLOCK TO UPDATE THE BOARD ============ */
-const BUILD = "HRZN-20270101-2318Z";
-const STAMP = "2027-01-01 23:18 UTC";
+const BUILD = "HRZN-20270101-2331Z";
+const STAMP = "2027-01-01 23:31 UTC";
 const ASOF  = "2027-01-01";
 
 // Rewritten by the weekly update. Keep each list to five lines or fewer.
@@ -276,20 +293,22 @@ const SRC = {
   ec:{n:"European Commission, CRA implementation",t:"official",u:"https://digital-strategy.ec.europa.eu/en/factpages/cyber-resilience-act-implementation"},
   deloitte:{n:"Deloitte, CRA dates",t:"secondary",u:"https://www.deloitte.com/be/en/services/consulting/research/cyber-resilience-act.html"},
   cyble:{n:"Cyble, Europe 2027 compliance",t:"secondary",u:"https://cyble.com/blog/europe-2027-cyber-compliance/"},
+  heart:{n:"Heartlander News, Kansas system vendor-maintained",t:"press",u:"https://heartlandernews.com/kansas-declares-emergency-after-cyberattack-on-unemployment-system/"},
   sect:{n:"16sectors, US 2026 list",t:"tracker",u:"https://www.16sectors.org/lists/country/united-states/2026"}
 };
 
 // Context events (tier:null) take lab:"short label" and draw as a marked line on the dot chart.
+// Private-sector events also take ind:"Industry name" so the weekly trend chart can place them.
 // tier: city | state | nation | finance | private | null (context only, not counted in the heatmap)
 // k (response types): attack | shutdown | emergency | guard | manual | alert
 const EVENTS = [
  {d:"2026-11-30",tier:"nation",k:["alert"],p:"United States",x:"CISA warns that attackers are using AI-driven 'agentic offensive frameworks' against federal, state and local government and critical infrastructure; names five tools.",s:["cisa"]},
  {d:"2026-12-04",tier:"state",k:["attack"],p:"United States, multiple states",x:"Attacks on state unemployment systems begin. AP counted at least 17 states; the Kansas order says more than 30.",s:["cbs","qz"]},
- {d:"2026-12-06",tier:"private",k:["attack","shutdown"],p:"LG Energy Solution (manufacturing)",x:"Battery maker halts production at all global plants after an external attack; most restart by 8 Dec.",s:["cybermag","sting"]},
- {d:"2026-12-08",tier:"private",k:["shutdown"],p:"CGI (state payroll and finance vendor)",x:"Vendor takes hosted state payment systems offline after suspicious activity; payroll systems down in Arizona, Illinois, Iowa and Wyoming. Reported as separate from the unemployment attacks.",s:["oca","offl"]},
- {d:"2026-12-10",tier:"private",k:["attack"],p:"Changi Airport Group (aviation)",x:"Booking data including passport information of about 1.7 million passengers exposed.",s:["newswav"]},
- {d:"2026-12-17",tier:"private",k:["attack","shutdown"],p:"Orlen (energy, Poland)",x:"Plock refinery disconnected from IT systems, gas trading halted and fuel release at depots disrupted; refineries kept running.",s:["secb","sting"]},
- {d:"2026-12-20",tier:"private",k:["attack","shutdown","manual"],p:"Orlando Health (healthcare)",x:"28-hospital system takes IT offline after an attack it attributes to the ARTEX AI tool; staff work on pen and paper; restoration begins 31 Dec.",s:["bleep","hackread"]},
+ {d:"2026-12-06",tier:"private",ind:"Manufacturing",k:["attack","shutdown"],p:"LG Energy Solution (manufacturing)",x:"Battery maker halts production at all global plants after an external attack; most restart by 8 Dec.",s:["cybermag","sting"]},
+ {d:"2026-12-08",tier:"private",ind:"IT suppliers",k:["shutdown"],p:"CGI (state payroll and finance vendor)",x:"Vendor takes hosted state payment systems offline after suspicious activity; payroll systems down in Arizona, Illinois, Iowa and Wyoming. Reported as separate from the unemployment attacks.",s:["oca","offl"]},
+ {d:"2026-12-10",tier:"private",ind:"Aviation and travel",k:["attack"],p:"Changi Airport Group (aviation)",x:"Booking data including passport information of about 1.7 million passengers exposed.",s:["newswav"]},
+ {d:"2026-12-17",tier:"private",ind:"Energy",k:["attack","shutdown"],p:"Orlen (energy, Poland)",x:"Plock refinery disconnected from IT systems, gas trading halted and fuel release at depots disrupted; refineries kept running.",s:["secb","sting"]},
+ {d:"2026-12-20",tier:"private",ind:"Healthcare",k:["attack","shutdown","manual"],p:"Orlando Health (healthcare)",x:"28-hospital system takes IT offline after an attack it attributes to the ARTEX AI tool; staff work on pen and paper; restoration begins 31 Dec.",s:["bleep","hackread"]},
  {d:"2026-12-08",tier:null,lab:"Patch",k:[],p:"Global",x:"Microsoft patches a CVSS 9.8 ASP.NET / .NET Framework flaw that researchers call NemesIIS.",s:["csa"]},
  {d:"2026-12-09",tier:null,lab:"Exploited",k:[],p:"Global",x:"Exploitation of that flaw seen in the wild, one day after the patch; CISA adds it to its Known Exploited Vulnerabilities catalog.",s:["csa"]},
  {d:"2026-12-09",tier:"nation",k:["attack"],p:"Taiwan",x:"At least 60 government websites attacked within 48 hours of the patch, per Liberty Times.",s:["newswav"]},
@@ -383,6 +402,39 @@ const VENDORS = [
  {v:"Apexx (payments)",n:null,role:"Payments firm for airlines",reach:"575,000 Ryanair and Jet2 passengers",how:"Passenger data exposed through the payments firm.",s:["devto"]},
  {v:"DOTComm (Nebraska)",n:2,role:"Shared city and county IT",reach:"Omaha and Douglas County",how:"One attack closed offices in both governments.",s:["cat"]},
  {v:"Brandt Information Services",n:1,role:"Hosts Virginia's outdoor licensing site",reach:"1 state agency named",how:"Vendor attack cited in Virginia's emergency order.",s:["techbag"]}
+];
+
+// Shared threads. FACTORS are the columns (type: vendor | component | tool). LINKS tie a victim to a factor.
+// Add a link only when a source you opened names the connection. An empty cell means "not disclosed", never "no link".
+const FACTORS = [
+ {id:"cse",n:"CSE",type:"vendor"},{id:"cgi",n:"CGI Advantage",type:"vendor"},{id:"dot",n:"DOTComm",type:"vendor"},
+ {id:"apexx",n:"Apexx",type:"vendor"},{id:"brandt",n:"Brandt",type:"vendor"},
+ {id:"ui",n:"Vendor-run unemployment system (vendors not named, may differ)",type:"vendor"},
+ {id:"net",n:"ASP.NET / .NET flaw",type:"component"},
+ {id:"ai",n:"AI attack tool named or confirmed by the victim",type:"tool"}
+];
+const LINKS = [
+ {v:"Banca Generali",f:"cse",note:"Named in customer notices.",s:["gizmo"]},
+ {v:"Banca Popolare Pugliese",f:"cse",note:"Named in customer notices.",s:["gizmo"]},
+ {v:"Cassa di Ravenna",f:"cse",note:"Named among affected banks.",s:["partit"]},
+ {v:"Wyoming (state payroll)",f:"cgi",note:"Payroll system taken down.",s:["oca"]},
+ {v:"Arizona (state payroll)",f:"cgi",note:"Payroll system taken down.",s:["oca"]},
+ {v:"Illinois (state payroll)",f:"cgi",note:"Payroll system taken down.",s:["oca"]},
+ {v:"Iowa (state payroll)",f:"cgi",note:"Payroll system taken down.",s:["oca"]},
+ {v:"Michigan (state finance)",f:"cgi",note:"SIGMA finance system offline.",s:["offl"]},
+ {v:"City of Omaha",f:"dot",note:"Shared city and county IT.",s:["cat"]},
+ {v:"Douglas County, Nebraska",f:"dot",note:"Shared city and county IT.",s:["cat"]},
+ {v:"Ryanair",f:"apexx",note:"Passenger data exposed via the payments firm.",s:["devto"]},
+ {v:"Jet2",f:"apexx",note:"Passenger data exposed via the payments firm.",s:["devto"]},
+ {v:"Virginia (state agencies)",f:"brandt",note:"Vendor hosts the Go Outdoors Virginia licensing site.",s:["techbag"]},
+ {v:"Virginia (state agencies)",f:"net",note:"Reported as a .NET attack on eight systems at four agencies and a vendor.",s:["secure"]},
+ {v:"South Carolina (unemployment tax)",f:"ui",note:"A previously unknown flaw in a vendor's software was used.",s:["oca"]},
+ {v:"Kansas (unemployment)",f:"ui",note:"System maintained by a third-party vendor.",s:["heart"]},
+ {v:"Kansas (unemployment)",f:"ai",note:"State labor department says AI was used in the break-in.",s:["sting","qz"]},
+ {v:"Taiwan government websites",f:"net",note:"At least 60 sites attacked within 48 hours of the patch.",s:["newswav"]},
+ {v:"Orlando Health",f:"ai",note:"Names the ARTEX tool.",s:["bleep"]},
+ {v:"Erie County, New York",f:"ai",note:"County executive described an AI cyberattack.",s:["hack"]},
+ {v:"West Kelowna, British Columbia",f:"ai",note:"City called it an AI-led attack.",s:["cat"]}
 ];
 
 // dec = sourced evidence so far. y1 / y3 = analyst judgment.
@@ -522,6 +574,36 @@ $("clocks").innerHTML=WINDOWS.filter(w=>w.type==="emergency").map(w=>{
   ev.forEach(e=>{const col=e.k.includes("emergency")?"var(--s2)":(e.k.includes("shutdown")||e.k.includes("manual"))?"var(--s1)":"var(--muted)";
     g+=`<g><title>${esc(fmt(e.d)+" · "+e.p+": "+e.x)}</title><circle cx="${X(D(e.d))}" cy="${ly[e.tier]+lh[e.tier]-8-(e._i-1)*13}" r="5.5" fill="${col}" stroke="var(--surface)" stroke-width="2"/></g>`;});
   $("dots").innerHTML=g+"</svg>";
+})();
+
+/* dependency grid */
+(function(){
+  const vs=[...new Set(LINKS.map(l=>l.v))], cnt=v=>LINKS.filter(l=>l.v===v).length;
+  vs.sort((a,b)=>cnt(b)-cnt(a)||FACTORS.findIndex(f=>f.id===LINKS.find(l=>l.v===a).f)-FACTORS.findIndex(f=>f.id===LINKS.find(l=>l.v===b).f));
+  const G={vendor:"Shared vendor",component:"Shared software flaw",tool:"Shared attack tooling"};
+  const spans=Object.keys(G).map(t=>[t,FACTORS.filter(f=>f.type===t).length]).filter(x=>x[1]);
+  let h=`<tr><th></th>${spans.map(x=>`<th class="g" colspan="${x[1]}">${G[x[0]]}</th>`).join("")}<th></th></tr>`;
+  h+=`<tr><th>Victim</th>${FACTORS.map(f=>`<th>${esc(f.n)}</th>`).join("")}<th>Threads</th></tr>`;
+  vs.forEach(v=>{h+=`<tr><td><b>${esc(v)}</b></td>`+FACTORS.map(f=>{const l=LINKS.find(x=>x.v===v&&x.f===f.id);
+    return l?`<td title="${esc(l.note+" Source: "+l.s.map(k=>SRC[k].n).join("; "))}"><span class="big" role="img" aria-label="linked"></span></td>`:`<td><span style="color:var(--border)">·</span></td>`;}).join("")+`<td>${cnt(v)>1?`<span class="pill">${cnt(v)}</span>`:cnt(v)}</td></tr>`;});
+  h+=`<tr class="tot"><td>Victims linked</td>${FACTORS.map(f=>`<td>${LINKS.filter(l=>l.f===f.id).length}</td>`).join("")}<td></td></tr>`;
+  $("dep").innerHTML=h;
+})();
+
+/* weekly trend by sector (small multiples, shared scale) */
+(function(){
+  const sector=e=>e.tier==="finance"?"Banking and payments":e.tier==="private"?(e.ind||"Other private sector"):"Government (city, state, national)";
+  const ev=EVENTS.filter(e=>e.tier), wk=d=>{const t=D(d), day=(t.getUTCDay()+6)%7; return new Date(+t-day*864e5).toISOString().slice(0,10);};
+  const weeks=[]; let w=D(wk(ev.reduce((m,e)=>e.d<m?e.d:m,"9999"))); const end=D(wk(ev.reduce((m,e)=>e.d>m?e.d:m,"")));
+  for(;w<=end;w=new Date(+w+7*864e5)) weeks.push(w.toISOString().slice(0,10));
+  const by={}; ev.forEach(e=>{const s=sector(e); (by[s]=by[s]||{})[wk(e.d)]=((by[s]||{})[wk(e.d)]||0)+1;});
+  const names=Object.keys(by).sort((a,b)=>Object.values(by[b]).reduce((x,y)=>x+y,0)-Object.values(by[a]).reduce((x,y)=>x+y,0));
+  const max=Math.max(...names.flatMap(n=>Object.values(by[n]))), W=200, H=92, bw=Math.min(26,(W-16)/weeks.length-2);
+  $("trend").innerHTML=names.map(n=>{const tot=Object.values(by[n]).reduce((x,y)=>x+y,0);
+    let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(n)} events per week"><line x1="4" x2="${W-4}" y1="70" y2="70" stroke="var(--border)"/>`;
+    weeks.forEach((k,i)=>{const v=by[n][k]||0, x=8+i*((W-16)/weeks.length), hh=v/max*52;
+      g+=`<g><title>Week of ${fmt(k)}: ${v}</title>${v?`<rect x="${x}" y="${70-hh}" width="${bw}" height="${hh}" rx="3" fill="var(--s1)"/><text class="lab" x="${x+bw/2}" y="${66-hh}" text-anchor="middle">${v}</text>`:""}${(i===0||i===weeks.length-1)?`<text x="${x+bw/2}" y="84" text-anchor="middle">${fmt(k)}</text>`:""}</g>`;});
+    return `<div class="mini"><b style="margin:0">${esc(n)}</b><div class="sub">${tot} logged</div>${g}</svg></div>`;}).join("");
 })();
 
 /* claims */

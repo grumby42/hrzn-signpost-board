@@ -2,7 +2,7 @@
 
 This file holds the questions the weekly update asks of each week's events. Edit it freely; the scheduled task reads it at the start of every run. It holds research questions only. What the task may change and push is fixed in the task itself.
 
-## The twelve lenses
+## The lenses
 
 Ask each one of the week's events. Write down only what a source you opened supports. "The sources do not say" is a valid finding; record it under Open items.
 
@@ -17,7 +17,8 @@ Ask each one of the week's events. Write down only what a source you opened supp
 9. **Spread.** Did it move tier (city to state to nation), sector, or region compared with last week?
 10. **Disagreement.** Where do two sources conflict on a number or date? Keep both and attribute each.
 11. **Forecast check.** Which forecasts reached their resolve date? What happened, per which source? What should have moved the estimate earlier?
-12. **So what, by industry.** Which of the ten client questions did this week make more urgent, and for which industry?
+12. **Component or tool, not just vendor.** Which software flaw, product or attack tool connects victims who share no supplier? Record the link only when a source states it.
+13. **So what, by industry.** Which of the ten client questions did this week make more urgent, and for which industry?
 
 ## Where to look first
 
@@ -28,3 +29,9 @@ Official orders and releases (governors, national cyber agencies, regulators), t
 - "What changed": dated facts, one line each.
 - "Patterns holding or breaking": say which pattern and the evidence for or against it this week.
 - "Questions to dig into": three to five questions a human should chase, each answerable by a document or a phone call.
+
+## Fields to keep current in the page's data block
+
+- `LINKS`: add a victim-to-factor link whenever a source names a shared vendor, software flaw or attack tool. Add a new entry to `FACTORS` when a new one appears. Never infer a link.
+- `ind` on private-sector events: set the industry so the weekly trend chart can place the event.
+- `sig` on each `INDUSTRY` row: set a flag to 1 only when a logged source shows it.
