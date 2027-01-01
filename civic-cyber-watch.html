@@ -77,6 +77,25 @@ svg text.lab{fill:var(--text)}
 .fc .p{text-align:right;font-size:12px}
 .fc .p b{font-size:18px}
 a{color:inherit}
+details>summary{cursor:pointer;font-size:12px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.mini{border:1px solid var(--border);border-radius:10px;padding:10px}
+.mini b{display:block;margin:4px 0}
+.mini p{margin:6px 0 0;font-size:12.5px}
+.hb{display:grid;grid-template-columns:minmax(120px,240px) 1fr auto;gap:4px 10px;align-items:center;padding:5px 0}
+.hb .t{font-weight:600;font-size:13px}
+.hb .v{font-weight:650;font-size:13px;white-space:nowrap}
+.hb details{grid-column:1/-1}
+.hb.w{grid-template-columns:minmax(120px,240px) 1fr minmax(150px,300px)}
+.hb.w .v{white-space:normal}
+@media (max-width:640px){.hb{grid-template-columns:1fr auto}.hb .t{grid-column:1/-1}.ind{grid-template-columns:1.2fr repeat(4,44px)}.ind>div:last-child{grid-column:1/-1}.ind.h>div:last-child{display:none}.hb.w{grid-template-columns:1fr}.hb.w>*{grid-column:1/-1}}
+.ind{display:grid;grid-template-columns:minmax(130px,1.3fr) repeat(4,64px) 2fr;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid var(--grid);font-size:12.5px}
+.ind.h{font-size:11px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border)}
+.ind .c{text-align:center}
+.big{width:14px;height:14px;border-radius:50%;display:inline-block;background:var(--s1)}
+.big.off{background:transparent;border:1.5px solid var(--border)}
+.qn{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--s1);color:#fff;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.seg{display:flex;gap:2px;height:16px;border-radius:4px;overflow:hidden}
 .src a{margin-right:6px;font-size:11px;color:var(--muted)}
 footer{color:var(--muted);font-size:11px;padding:6px 2px 24px}
 body.present .chrome{display:none}
@@ -106,8 +125,18 @@ body.present{font-size:16px}
 <div class="tiles" id="tiles"></div>
 
 <div class="card">
+  <h2>Every logged event, by who was hit</h2>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--muted)"></i>Attack or alert</span>
+    <span><i class="dot" style="background:var(--s1)"></i>Chose to disconnect or went manual</span>
+    <span><i class="dot" style="background:var(--s2)"></i>Emergency declared</span>
+  </div>
+  <div class="scroll"><div id="dots" style="min-width:760px"></div></div>
+</div>
+
+<div class="card">
   <h2>Shutdown and emergency windows</h2>
-  <p class="note">Each bar is a stated window. The vertical line is today on your device. Bars ending with an arrow run past the chart or have no stated end.</p>
+  
   <div class="legend">
     <span><i class="sw" style="background:var(--s1)"></i>Precautionary shutdown or restriction</span>
     <span><i class="sw" style="background:var(--s2)"></i>Emergency declaration (US state)</span>
@@ -118,60 +147,62 @@ body.present{font-size:16px}
 <div class="grid2">
   <div class="card">
     <h2>Where the responses cluster</h2>
-    <p class="note">Count of entries in this board's event log by tier and response type. One entry can count in more than one column. This is a log count, not a census.</p>
+    <p class="note">Entries in this board's log. A count of what is logged here, not a census.</p>
     <div class="scroll"><table class="hm" id="heat"></table></div>
   </div>
   <div class="card">
     <h2>Emergency clocks</h2>
-    <p class="note">Share of each stated window that has elapsed as of today.</p>
+    
     <div id="clocks"></div>
   </div>
 </div>
 
 <div class="card">
   <h2>One supplier, many victims</h2>
-  <p class="note">The strongest pattern in the log: a shared vendor fails or shuts down and everyone behind it goes with it.</p>
-  <div class="scroll"><table id="vendors"></table></div>
+  <p class="note">Organisations behind each shared supplier.</p>
+  <div id="vendors"></div>
 </div>
 
 <div class="card">
   <h2>Claim check: the "shutdowns are beginning" post</h2>
-  <p class="note">What the circulating post says against what the reporting in the source list shows.</p>
-  <div class="scroll"><table id="claims"></table></div>
+  <div class="cards" id="claims"></div>
 </div>
 
 <div class="card">
   <h2>Future-cast <span class="tag">judgment, not fact</span></h2>
-  <p class="note">Probabilities are analyst estimates made on the build date from the events logged here. Each has a resolve date and a test so it can be scored later. They are not sourced figures.</p>
+  <p class="note">Analyst estimates, each with a date and a test so it can be scored.</p>
   <div id="forecasts"></div>
 </div>
 
 <div class="card">
   <h2>Industry impact <span class="tag">evidence column sourced · later columns are judgment</span></h2>
-  <p class="note">What has happened so far, what it plausibly means over 12 months and over 24 to 36 months, and the first question to put to a client in that industry.</p>
-  <div class="scroll"><table id="industry"></table></div>
-  <h2 style="margin-top:14px">Regulatory clock</h2>
-  <div class="scroll"><table id="regs"></table></div>
+  <div class="scroll"><div id="industry" style="min-width:640px"></div></div>
+</div>
+
+<div class="card">
+  <h2>Regulatory clock</h2>
+  <div class="scroll"><div id="regs" style="min-width:640px"></div></div>
 </div>
 
 <div class="card">
   <h2>Ten questions that turn incidents into decisions</h2>
-  <p class="note">Work each one the same way: event, mechanism, our exposure, the decision, the number that tracks it.</p>
-  <div class="scroll"><table id="questions"></table></div>
+  <div class="cards" id="questions"></div>
 </div>
 
 <div class="card">
-  <h2>Event log</h2>
-  <p class="note">Filter by tier. This table is the data behind every chart above.</p>
-  <div class="btns" id="filters" style="margin-bottom:8px"></div>
-  <div class="scroll"><table id="log"></table></div>
+  <h2>How solid is this board?</h2>
+  <p class="note">Log entries by their best source.</p>
+  <div id="quality"></div>
+  <details style="margin-top:12px"><summary>Show the full event log (the data behind every chart)</summary>
+    <div class="btns" id="filters" style="margin:8px 0"></div>
+    <div class="scroll"><table id="log"></table></div>
+  </details>
 </div>
 
 <div class="card chrome">
   <h2>Data checks</h2>
-  <p class="note">Every source used, its type, and what is still unverified.</p>
-  <div class="scroll"><table id="checks"></table></div>
-  <div id="open" style="margin-top:10px"></div>
+  <div id="open"></div>
+  <details style="margin-top:8px"><summary>Show every source and its type</summary><div class="scroll"><table id="checks"></table></div></details>
 </div>
 
 <footer>
@@ -181,8 +212,8 @@ body.present{font-size:16px}
 
 <script>
 /* ============ EDIT THIS BLOCK TO UPDATE THE BOARD ============ */
-const BUILD = "HRZN-20270101-2309Z";
-const STAMP = "2027-01-01 23:09 UTC";
+const BUILD = "HRZN-20270101-2318Z";
+const STAMP = "2027-01-01 23:18 UTC";
 const ASOF  = "2027-01-01";
 
 // Rewritten by the weekly update. Keep each list to five lines or fewer.
@@ -248,6 +279,7 @@ const SRC = {
   sect:{n:"16sectors, US 2026 list",t:"tracker",u:"https://www.16sectors.org/lists/country/united-states/2026"}
 };
 
+// Context events (tier:null) take lab:"short label" and draw as a marked line on the dot chart.
 // tier: city | state | nation | finance | private | null (context only, not counted in the heatmap)
 // k (response types): attack | shutdown | emergency | guard | manual | alert
 const EVENTS = [
@@ -258,8 +290,8 @@ const EVENTS = [
  {d:"2026-12-10",tier:"private",k:["attack"],p:"Changi Airport Group (aviation)",x:"Booking data including passport information of about 1.7 million passengers exposed.",s:["newswav"]},
  {d:"2026-12-17",tier:"private",k:["attack","shutdown"],p:"Orlen (energy, Poland)",x:"Plock refinery disconnected from IT systems, gas trading halted and fuel release at depots disrupted; refineries kept running.",s:["secb","sting"]},
  {d:"2026-12-20",tier:"private",k:["attack","shutdown","manual"],p:"Orlando Health (healthcare)",x:"28-hospital system takes IT offline after an attack it attributes to the ARTEX AI tool; staff work on pen and paper; restoration begins 31 Dec.",s:["bleep","hackread"]},
- {d:"2026-12-08",tier:null,k:[],p:"Global",x:"Microsoft patches a CVSS 9.8 ASP.NET / .NET Framework flaw that researchers call NemesIIS.",s:["csa"]},
- {d:"2026-12-09",tier:null,k:[],p:"Global",x:"Exploitation of that flaw seen in the wild, one day after the patch; CISA adds it to its Known Exploited Vulnerabilities catalog.",s:["csa"]},
+ {d:"2026-12-08",tier:null,lab:"Patch",k:[],p:"Global",x:"Microsoft patches a CVSS 9.8 ASP.NET / .NET Framework flaw that researchers call NemesIIS.",s:["csa"]},
+ {d:"2026-12-09",tier:null,lab:"Exploited",k:[],p:"Global",x:"Exploitation of that flaw seen in the wild, one day after the patch; CISA adds it to its Known Exploited Vulnerabilities catalog.",s:["csa"]},
  {d:"2026-12-09",tier:"nation",k:["attack"],p:"Taiwan",x:"At least 60 government websites attacked within 48 hours of the patch, per Liberty Times.",s:["newswav"]},
  {d:"2026-12-11",tier:"state",k:["emergency","guard","attack"],p:"Maryland, US",x:"State of emergency declared; National Guard called up. Unemployment system BEACON offline since 8 Dec.",s:["techbag","sting"]},
  {d:"2026-12-11",tier:"city",k:["attack"],p:"Alamogordo, New Mexico",x:"City says ransomware forced all major systems offline.",s:["sect"]},
@@ -315,8 +347,7 @@ const TILES = [
  {n:"17 to 30+",l:"US states hit by unemployment-system attacks",b:"AP counted at least 17. The Kansas order says more than 30.",s:"cbs"},
  {n:"18",l:"Financial institutions that shut online services in December",b:"In at least 15 countries, per an ISMG briefing. 15 reported an attack or suspicious activity.",s:"ismg"},
  {n:"1,422",l:"Italy confirmed-impact incidents, Oct to 28 Dec",b:"Against 137 a year earlier, about 10 times higher. Secondary report of national figures.",s:"partit"},
- {n:"141",l:"US cyber insurance claims at Marsh in one December week",b:"Against a weekly average of 13 recorded in May, more than 10 times higher.",s:"insbiz"},
- {n:"$12M",l:"Virginia emergency funding ceiling",b:"45-day order, 31 Dec to 14 Feb.",s:"vagov"}
+ {n:"141",l:"US cyber insurance claims at Marsh in one December week",b:"Against a weekly average of 13 recorded in May, more than 10 times higher.",s:"insbiz"}
 ];
 
 // v: ok | nuance | partial
@@ -343,35 +374,37 @@ const FORECASTS = [
  {q:"Officials publicly attribute the December wave to a single actor by 31 Mar",p:15,by:"2027-03-31",why:"CISA describes widely available frameworks exploiting known flaws, which points to many actors, not one.",test:"Government attribution statement naming one actor for the wave."}
 ];
 
-// One supplier, many victims
+// One supplier, many victims. n = count of organisations behind the supplier (draws the bar); n:null when the reach is not a count of organisations.
 const VENDORS = [
- {v:"CSE (Italy)",role:"Shared banking IT provider",reach:"200+ banks and intermediaries, about 5 million users",how:"Attacked at Christmas, then switched off client channels for 85 hours.",s:["gizmo","spazio"]},
- {v:"Third-party payment firms (China)",role:"Links between companies and banks",reach:"50+ firms' settlement accounts",how:"Attack on payment links; banks answered with manual checks.",s:["caixin","reuters"]},
- {v:"Unemployment-system software vendor (unnamed)",role:"Claims and tax platforms for US states",reach:"17 to 30+ states",how:"South Carolina says a previously unknown flaw in a vendor's software was used; Kansas says its system is vendor-maintained.",s:["oca","cbs"]},
- {v:"CGI Advantage (US)",role:"Hosted state payroll and finance",reach:"4 states' payroll named, plus Michigan's finance system",how:"Vendor shut down as a precaution after suspicious activity on 8 Dec.",s:["oca","offl"]},
- {v:"Apexx (payments)",role:"Payments firm for airlines",reach:"575,000 Ryanair and Jet2 passengers",how:"Passenger data exposed through the payments firm.",s:["devto"]},
- {v:"DOTComm (Nebraska)",role:"Shared city and county IT",reach:"Omaha and Douglas County",how:"One attack closed offices in both governments.",s:["cat"]},
- {v:"Brandt Information Services",role:"Hosts Virginia's outdoor licensing site",reach:"1 state agency named",how:"Vendor attack cited in Virginia's emergency order.",s:["techbag"]}
+ {v:"CSE (Italy)",n:200,role:"Shared banking IT provider",reach:"200+ banks and intermediaries, about 5 million users",how:"Attacked at Christmas, then switched off client channels for 85 hours.",s:["gizmo","spazio"]},
+ {v:"Third-party payment firms (China)",n:50,role:"Links between companies and banks",reach:"50+ firms' settlement accounts",how:"Attack on payment links; banks answered with manual checks.",s:["caixin","reuters"]},
+ {v:"Unemployment-system software vendor (unnamed)",n:17,role:"Claims and tax platforms for US states",reach:"17 to 30+ states",how:"South Carolina says a previously unknown flaw in a vendor's software was used; Kansas says its system is vendor-maintained.",s:["oca","cbs"]},
+ {v:"CGI Advantage (US)",n:5,role:"Hosted state payroll and finance",reach:"4 states' payroll named, plus Michigan's finance system",how:"Vendor shut down as a precaution after suspicious activity on 8 Dec.",s:["oca","offl"]},
+ {v:"Apexx (payments)",n:null,role:"Payments firm for airlines",reach:"575,000 Ryanair and Jet2 passengers",how:"Passenger data exposed through the payments firm.",s:["devto"]},
+ {v:"DOTComm (Nebraska)",n:2,role:"Shared city and county IT",reach:"Omaha and Douglas County",how:"One attack closed offices in both governments.",s:["cat"]},
+ {v:"Brandt Information Services",n:1,role:"Hosts Virginia's outdoor licensing site",reach:"1 state agency named",how:"Vendor attack cited in Virginia's emergency order.",s:["techbag"]}
 ];
 
-// dec = sourced fact. now / y1 / y3 = analyst judgment.
+// dec = sourced evidence so far. y1 / y3 = analyst judgment.
+// sig = what the sourced evidence shows for that industry: hit (attacked), off (chose to disconnect), hand (ran by hand), data (data exposed). 1 only when a logged source says so.
 const INDUSTRY = [
- {i:"State and local government",dec:"Five state emergencies; benefit, licensing and city systems offline.",s:["cbs","techbag"],y1:"More declarations. Shared-service vendors face contract and audit pressure. Guard cyber teams become a standing resource.",y3:"Planned offline windows written into continuity plans. Old benefit systems replaced or walled off.",ask:"Which public services can we deliver by hand for two weeks?"},
- {i:"Banking and payments",dec:"Channel shutdowns in Italy, Belgium and the Netherlands; manual payment checks in China.",s:["reuters","gizmo"],y1:"Supervisors ask whether a bank can run three days without its online channel. Shared IT providers come under direct scrutiny.",y3:"DORA's first threat-led testing cycle closes January 2028. Degraded-mode banking becomes a design requirement.",ask:"If our core provider goes dark, what still works for customers?"},
- {i:"Healthcare",dec:"Orlando Health took IT offline across its hospitals and ran on pen and paper for over a week.",s:["bleep","hackread"],y1:"Downtime procedures drilled for weeks, not hours. Cloud practice-software vendors treated as single points of failure.",y3:"Boards and insurers want proof that care continues without the records system.",ask:"How many days can we treat patients safely on paper?"},
- {i:"Manufacturing",dec:"LG Energy Solution halted every plant worldwide to contain an attack.",s:["cybermag","sting"],y1:"Work to let plants keep running while office IT is down.",y3:"EU Cyber Resilience Act product rules apply from 11 Dec 2027 for makers of connected products.",ask:"Can the line run if the office network is cut off?"},
- {i:"Energy",dec:"Orlen cut a refinery off from IT and halted gas trading; physical operations continued.",s:["secb"],y1:"Trading, payments and dispatch identified as the weak edge around protected plant systems.",y3:"Incident reporting duties under CIRCIA once its final rule takes effect.",ask:"Which commercial systems would stop us selling what we can still produce?"},
- {i:"Aviation and travel",dec:"Changi Airport passenger data exposed; airline passenger data exposed through a payments firm.",s:["newswav","devto"],y1:"Booking and payment providers audited harder. Holiday staffing plans change.",y3:"Passenger-data systems separated further from operational systems.",ask:"Which third party holds our passengers' identity data?"},
- {i:"Retail and logistics",dec:"Large customer-record exposures at retailers; port operations stalled at Transnet.",s:["devto","cybermag"],y1:"Peak-season change freezes and on-call staffing become board topics.",y3:"Customer-data minimisation, so less is exposed when a breach happens.",ask:"What is a day of lost peak trading worth?"},
- {i:"Insurance buyers, all industries",dec:"Marsh logged 141 US cyber claims in a week; brokers say insurers raised premiums within days.",s:["insbiz"],y1:"Renewals turn on limits, exclusions and proof of controls, not only price.",y3:"S&P expects premiums up as much as 5% in 2027 and 5 to 10% in 2028. Limits for widespread events tighten.",ask:"What does our policy pay in an event that hits thousands of firms at once?"},
- {i:"Small professional firms (law, clinics, accounting)",dec:"No December event logged on this board.",s:[],y1:"Exposure arrives through their software vendors, bank and insurer. Client security questionnaires get harder.",y3:"Firms that cannot show basic controls lose contracts or cover.",ask:"Which three vendors could stop us working tomorrow?"}
+ {i:"State and local government",sig:{hit:1,off:1,hand:1,data:1},dec:"Five state emergencies; benefit, licensing and city systems offline.",s:["cbs","techbag"],y1:"More declarations. Shared-service vendors face contract and audit pressure. Guard cyber teams become a standing resource.",y3:"Planned offline windows written into continuity plans. Old benefit systems replaced or walled off.",ask:"Which public services can we deliver by hand for two weeks?"},
+ {i:"Banking and payments",sig:{hit:1,off:1,hand:1,data:1},dec:"Channel shutdowns in Italy, Belgium and the Netherlands; manual payment checks in China.",s:["reuters","gizmo"],y1:"Supervisors ask whether a bank can run three days without its online channel. Shared IT providers come under direct scrutiny.",y3:"DORA's first threat-led testing cycle closes January 2028. Degraded-mode banking becomes a design requirement.",ask:"If our core provider goes dark, what still works for customers?"},
+ {i:"Healthcare",sig:{hit:1,off:1,hand:1,data:0},dec:"Orlando Health took IT offline across its hospitals and ran on pen and paper for over a week.",s:["bleep","hackread"],y1:"Downtime procedures drilled for weeks, not hours. Cloud practice-software vendors treated as single points of failure.",y3:"Boards and insurers want proof that care continues without the records system.",ask:"How many days can we treat patients safely on paper?"},
+ {i:"Manufacturing",sig:{hit:1,off:1,hand:0,data:0},dec:"LG Energy Solution halted every plant worldwide to contain an attack.",s:["cybermag","sting"],y1:"Work to let plants keep running while office IT is down.",y3:"EU Cyber Resilience Act product rules apply from 11 Dec 2027 for makers of connected products.",ask:"Can the line run if the office network is cut off?"},
+ {i:"Energy",sig:{hit:1,off:1,hand:0,data:0},dec:"Orlen cut a refinery off from IT and halted gas trading; physical operations continued.",s:["secb"],y1:"Trading, payments and dispatch identified as the weak edge around protected plant systems.",y3:"Incident reporting duties under CIRCIA once its final rule takes effect.",ask:"Which commercial systems would stop us selling what we can still produce?"},
+ {i:"Aviation and travel",sig:{hit:1,off:0,hand:0,data:1},dec:"Changi Airport passenger data exposed; airline passenger data exposed through a payments firm.",s:["newswav","devto"],y1:"Booking and payment providers audited harder. Holiday staffing plans change.",y3:"Passenger-data systems separated further from operational systems.",ask:"Which third party holds our passengers' identity data?"},
+ {i:"Retail and logistics",sig:{hit:1,off:0,hand:0,data:1},dec:"Large customer-record exposures at retailers; port operations stalled at Transnet.",s:["devto","cybermag"],y1:"Peak-season change freezes and on-call staffing become board topics.",y3:"Customer-data minimisation, so less is exposed when a breach happens.",ask:"What is a day of lost peak trading worth?"},
+ {i:"Insurance buyers, all industries",sig:{hit:0,off:0,hand:0,data:0},dec:"Marsh logged 141 US cyber claims in a week; brokers say insurers raised premiums within days.",s:["insbiz"],y1:"Renewals turn on limits, exclusions and proof of controls, not only price.",y3:"S&P expects premiums up as much as 5% in 2027 and 5 to 10% in 2028. Limits for widespread events tighten.",ask:"What does our policy pay in an event that hits thousands of firms at once?"},
+ {i:"Small professional firms (law, clinics, accounting)",sig:{hit:0,off:0,hand:0,data:0},dec:"No December event logged on this board.",s:[],y1:"Exposure arrives through their software vendors, bank and insurer. Client security questionnaires get harder.",y3:"Firms that cannot show basic controls lose contracts or cover.",ask:"Which three vendors could stop us working tomorrow?"}
 ];
 
+// at = ISO date for the drawn timeline, or null when no date is set (listed under the line instead).
 const REGS = [
- {d:"Since 11 Sep 2026",t:"EU Cyber Resilience Act reporting duties for exploited vulnerabilities and severe incidents apply.",s:["ec","deloitte"]},
- {d:"Early 2027, date not set",t:"US CIRCIA final rule expected; in White House review since 1 Oct 2026. As proposed: 72 hours to report incidents, 24 hours for ransom payments, effective at least 60 days after publication.",s:["lex"]},
- {d:"11 Dec 2027",t:"EU Cyber Resilience Act applies in full to connected products.",s:["ec","deloitte"]},
- {d:"Jan 2028",t:"EU DORA: first three-year threat-led penetration testing cycle closes for significant financial entities.",s:["cyble"]}
+ {at:"2026-09-11",d:"Since 11 Sep 2026",short:"CRA reporting",t:"EU Cyber Resilience Act reporting duties for exploited vulnerabilities and severe incidents apply.",s:["ec","deloitte"]},
+ {at:null,d:"Early 2027, date not set",short:"CIRCIA final rule",t:"US CIRCIA final rule expected; in White House review since 1 Oct 2026. As proposed: 72 hours to report incidents, 24 hours for ransom payments, effective at least 60 days after publication.",s:["lex"]},
+ {at:"2027-12-11",d:"11 Dec 2027",short:"CRA in full",t:"EU Cyber Resilience Act applies in full to connected products.",s:["ec","deloitte"]},
+ {at:"2028-01-17",d:"Jan 2028",short:"DORA test cycle",t:"EU DORA: first three-year threat-led penetration testing cycle closes for significant financial entities.",s:["cyble"]}
 ];
 
 // The question, the number that answers it, and the December example
@@ -472,28 +505,78 @@ $("clocks").innerHTML=WINDOWS.filter(w=>w.type==="emergency").map(w=>{
   return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 8px"><b>${w.n}</b><span class="sub">${pc}% elapsed · ${left} days left · ends ${fmt(w.e)}</span></div><div class="bar"><i class="o" style="width:${pc}%"></i></div></div>`;
 }).join("");
 
+/* dot timeline */
+(function(){
+  const lanes=Object.keys(TIER), ev=EVENTS.filter(e=>e.tier), last=EVENTS.reduce((m,e)=>e.d>m?e.d:m,"");
+  const x0=D("2026-11-28"), x1=new Date(+D(last)+3*864e5), W=980, L=150, R=20, top=34;
+  const X=d=>L+(W-L-R)*((d-x0)/(x1-x0));
+  const stacks={}, maxS={};
+  ev.forEach(e=>{const k=e.tier+"|"+e.d; e._i=stacks[k]=(stacks[k]||0)+1; maxS[e.tier]=Math.max(maxS[e.tier]||1,e._i);});
+  let y=top; const ly={}, lh={};
+  lanes.forEach(t=>{lh[t]=(maxS[t]||1)*13+12; ly[t]=y; y+=lh[t];});
+  const H=y+22; let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Events by date and tier">`;
+  const step=Math.max(7,Math.ceil((x1-x0)/864e5/7/8)*7);
+  for(let t=new Date(+x0+864e5);t<=x1;t=new Date(+t+step*864e5)){const x=X(t); g+=`<line x1="${x}" x2="${x}" y1="${top}" y2="${H-20}" stroke="var(--grid)"/><text x="${x}" y="${H-4}" text-anchor="middle">${t.toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"})}</text>`;}
+  lanes.forEach(t=>{g+=`<line x1="${L}" x2="${W-R}" y1="${ly[t]+lh[t]}" y2="${ly[t]+lh[t]}" stroke="var(--grid)"/><text class="lab" x="${L-10}" y="${ly[t]+lh[t]/2+4}" text-anchor="end">${TIER[t]}</text>`;});
+  EVENTS.filter(e=>!e.tier&&e.lab).forEach((e,i)=>{const x=X(D(e.d)); g+=`<g><title>${esc(fmt(e.d)+": "+e.x)}</title><line x1="${x}" x2="${x}" y1="${top-4}" y2="${H-20}" stroke="var(--text)" stroke-dasharray="3 3"/><text class="lab" x="${x+(i%2?4:-4)}" y="${12+(i%2)*12}" text-anchor="${i%2?"start":"end"}">${esc(e.lab)} ${fmt(e.d)}</text></g>`;});
+  ev.forEach(e=>{const col=e.k.includes("emergency")?"var(--s2)":(e.k.includes("shutdown")||e.k.includes("manual"))?"var(--s1)":"var(--muted)";
+    g+=`<g><title>${esc(fmt(e.d)+" · "+e.p+": "+e.x)}</title><circle cx="${X(D(e.d))}" cy="${ly[e.tier]+lh[e.tier]-8-(e._i-1)*13}" r="5.5" fill="${col}" stroke="var(--surface)" stroke-width="2"/></g>`;});
+  $("dots").innerHTML=g+"</svg>";
+})();
+
 /* claims */
 (function(){
   const V={ok:["var(--good)","✓ Confirmed"],nuance:["var(--warn)","◐ Confirmed, with context"],partial:["var(--serious)","◔ Partly supported"]};
-  $("claims").innerHTML="<tr><th>Post says</th><th>Verdict</th><th>Reporting shows</th></tr>"+CLAIMS.map(c=>
-   `<tr><td style="min-width:200px"><b>${esc(c.c)}</b></td><td><span class="pill"><i class="dot" style="background:${V[c.v][0]}"></i>${V[c.v][1]}</span></td><td>${esc(c.r)}<br>${srcLinks(c.s)}</td></tr>`).join("");
+  $("claims").innerHTML=CLAIMS.map(c=>`<div class="mini"><span class="pill"><i class="dot" style="background:${V[c.v][0]}"></i>${V[c.v][1]}</span><b>${esc(c.c)}</b><details><summary>What the reporting shows</summary><p>${esc(c.r)}<br>${srcLinks(c.s)}</p></details></div>`).join("");
 })();
 
-/* vendors, industry, regs, questions */
-$("vendors").innerHTML="<tr><th>Supplier</th><th>Role</th><th>Downstream reach</th><th>What happened</th></tr>"+VENDORS.map(v=>
- `<tr><td><b>${esc(v.v)}</b></td><td>${esc(v.role)}</td><td><b>${esc(v.reach)}</b></td><td>${esc(v.how)}<br>${srcLinks(v.s)}</td></tr>`).join("");
-$("industry").innerHTML="<tr><th>Industry</th><th>Evidence so far</th><th>Next 12 months</th><th>24 to 36 months</th><th>First question to ask</th></tr>"+INDUSTRY.map(r=>
- `<tr><td style="min-width:130px"><b>${esc(r.i)}</b></td><td style="min-width:190px">${esc(r.dec)}<br>${srcLinks(r.s)}</td><td style="min-width:190px">${esc(r.y1)}</td><td style="min-width:190px">${esc(r.y3)}</td><td style="min-width:170px"><i>${esc(r.ask)}</i></td></tr>`).join("");
-$("regs").innerHTML=REGS.map(r=>`<tr><td style="white-space:nowrap"><b>${esc(r.d)}</b></td><td>${esc(r.t)} ${srcLinks(r.s)}</td></tr>`).join("");
-$("questions").innerHTML="<tr><th>#</th><th>Question</th><th>The number that answers it</th><th>December example</th></tr>"+QUESTIONS.map((q,i)=>
- `<tr><td>${i+1}</td><td style="min-width:200px"><b>${esc(q.q)}</b></td><td style="min-width:180px">${esc(q.m)}</td><td style="min-width:200px">${esc(q.ex)}</td></tr>`).join("");
+/* vendors */
+(function(){
+  const max=Math.max(...VENDORS.map(v=>v.n||0));
+  $("vendors").innerHTML=VENDORS.slice().sort((a,b)=>(b.n||0)-(a.n||0)).map(v=>`<div class="hb w"><div class="t">${esc(v.v)}<div class="sub">${esc(v.role)}</div></div>
+    <div class="bar" style="height:12px;border-radius:4px;${v.n?"":"visibility:hidden"}">${v.n?`<i style="width:${Math.max(0.6,v.n/max*100)}%;border-radius:4px"></i>`:""}</div><div class="v">${esc(v.reach)}</div>
+    <details><summary>What happened</summary><p style="margin:4px 0;font-size:12.5px">${esc(v.how)} ${srcLinks(v.s)}</p></details></div>`).join("");
+})();
+
+/* industry */
+(function(){
+  const dot=v=>`<span class="big${v?"":" off"}" role="img" aria-label="${v?"yes":"not logged"}"></span>`;
+  $("industry").innerHTML=`<div class="ind h"><div>Industry</div><div class="c">Attacked</div><div class="c">Chose to disconnect</div><div class="c">Ran by hand</div><div class="c">Data exposed</div><div>First question to ask</div></div>`+
+   INDUSTRY.map(r=>`<div class="ind"><div><b>${esc(r.i)}</b></div><div class="c">${dot(r.sig.hit)}</div><div class="c">${dot(r.sig.off)}</div><div class="c">${dot(r.sig.hand)}</div><div class="c">${dot(r.sig.data)}</div><div><i>${esc(r.ask)}</i>
+     <details><summary>Evidence and outlook</summary><p style="margin:4px 0"><b>Evidence so far:</b> ${esc(r.dec)} ${srcLinks(r.s)}</p><p style="margin:4px 0"><b>Next 12 months (judgment):</b> ${esc(r.y1)}</p><p style="margin:4px 0"><b>24 to 36 months (judgment):</b> ${esc(r.y3)}</p></details></div></div>`).join("");
+})();
+
+/* regulatory timeline */
+(function(){
+  const dated=REGS.filter(r=>r.at), W=980, L=30, R=30, H=92;
+  const x0=D("2026-09-01"), x1=D("2028-03-01"), X=d=>L+(W-L-R)*((d-x0)/(x1-x0));
+  let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Regulatory dates"><line x1="${L}" x2="${W-R}" y1="50" y2="50" stroke="var(--border)" stroke-width="2"/>`;
+  for(let t=new Date(x0);t<=x1;t=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+3,1))){const x=X(t); g+=`<line x1="${x}" x2="${x}" y1="46" y2="54" stroke="var(--border)"/><text x="${x}" y="${H-4}" text-anchor="middle">${t.toLocaleDateString("en-GB",{month:"short",year:"2-digit",timeZone:"UTC"})}</text>`;}
+  dated.forEach((r,i)=>{const x=X(D(r.at)), past=D(r.at)<=today, end=x>W-160?"end":x<160?"start":"middle";
+    g+=`<g><title>${esc(r.d+": "+r.t)}</title><circle cx="${x}" cy="50" r="7" fill="${past?"var(--muted)":"var(--s1)"}" stroke="var(--surface)" stroke-width="2"/><text class="lab" x="${x}" y="${i%2?34:20}" text-anchor="${end}" style="font-weight:600">${esc(r.short)} · ${esc(r.d.replace("Since ",""))}</text></g>`;});
+  if(today>=x0&&today<=x1){const x=X(today); g+=`<line x1="${x}" x2="${x}" y1="40" y2="66" stroke="var(--text)" stroke-width="2" stroke-dasharray="4 3"/><text class="lab" x="${x}" y="76" text-anchor="middle">today</text>`;}
+  $("regs").innerHTML=g+"</svg>"+REGS.filter(r=>!r.at).map(r=>`<div class="sub" style="margin-top:4px"><span class="pill">No date set</span> <b>${esc(r.short)}:</b> ${esc(r.t)} ${srcLinks(r.s)}</div>`).join("")+
+   `<details style="margin-top:6px"><summary>What each date means</summary>${dated.map(r=>`<p style="margin:4px 0;font-size:12.5px"><b>${esc(r.d)}:</b> ${esc(r.t)} ${srcLinks(r.s)}</p>`).join("")}</details>`;
+})();
+
+/* questions */
+$("questions").innerHTML=QUESTIONS.map((q,i)=>`<div class="mini"><span class="qn">${i+1}</span><b>${esc(q.q)}</b><div class="sub">Capture: ${esc(q.m)}</div><details><summary>December example</summary><p>${esc(q.ex)}</p></details></div>`).join("");
 
 /* forecasts */
-$("forecasts").innerHTML=FORECASTS.map(f=>{
+$("forecasts").innerHTML=FORECASTS.slice().sort((a,b)=>a.by<b.by?-1:a.by>b.by?1:b.p-a.p).map(f=>{
   const left=Math.ceil((D(f.by)-today)/864e5);
-  return `<div class="fc"><div class="q">${esc(f.q)}</div><div class="p">${f.o?`<span class="pill"><i class="dot" style="background:${f.o==="yes"?"var(--good)":"var(--crit)"}"></i>${f.o==="yes"?"✓ Happened":"✕ Did not happen"}</span><br>`:""}<b>${f.p}%</b> estimate<div class="bar" style="margin-top:4px"><i style="width:${f.p}%"></i></div></div>
-  <div class="why">${esc(f.why)} <b>Test:</b> ${esc(f.test)} ${f.s?srcLinks(f.s):""} <span class="tag">${f.o?("resolved "+fmt(f.on)):left>=0?("resolves "+fmt(f.by)+", "+left+" days"):"due "+fmt(f.by)+", score it"}</span></div></div>`;
-}).join("");
+  const st=f.o?`<span class="pill"><i class="dot" style="background:${f.o==="yes"?"var(--good)":"var(--crit)"}"></i>${f.o==="yes"?"✓ Happened":"✕ Did not happen"}</span>`:`<span class="tag">${left>=0?("by "+fmt(f.by)+" · "+left+" days"):"due "+fmt(f.by)}</span>`;
+  return `<div class="hb"><div class="t">${esc(f.q)}</div><div class="bar" style="height:12px;border-radius:4px"><i style="width:${f.p}%;border-radius:4px"></i></div><div class="v">${f.p}% ${st}</div>
+   <details><summary>Why, and the test</summary><p style="margin:4px 0;font-size:12.5px">${esc(f.why)} <b>Test:</b> ${esc(f.test)} ${f.s?srcLinks(f.s):""}</p></details></div>`;}).join("");
+
+/* source quality */
+(function(){
+  const rank=["official","wire","press","secondary","tracker"], n={};
+  EVENTS.forEach(e=>{const best=rank.find(r=>e.s.some(k=>SRC[k].t===r)); n[best]=(n[best]||0)+1;});
+  const grp=[["Official or wire",(n.official||0)+(n.wire||0),"var(--good)","✓"],["Established press",n.press||0,"var(--warn)","◐"],["Secondary or tracker, to confirm",(n.secondary||0)+(n.tracker||0),"var(--serious)","◔"]], tot=EVENTS.length;
+  $("quality").innerHTML=`<div class="seg">${grp.map(g=>g[1]?`<div title="${g[0]}: ${g[1]}" style="flex:${g[1]};background:${g[2]}"></div>`:"").join("")}</div>
+   <div class="legend" style="margin-top:6px">${grp.map(g=>`<span><i class="dot" style="background:${g[2]}"></i>${g[3]} ${g[0]}: <b style="color:var(--text)">${g[1]}</b> of ${tot}</span>`).join("")}</div>`;
+})();
 
 /* log + filters */
 (function(){
