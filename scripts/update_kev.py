@@ -31,11 +31,10 @@ if feed is None:
 vulns = feed["vulnerabilities"]
 by_year = Counter(v["dateAdded"][:4] for v in vulns)
 latest = max(v["dateAdded"] for v in vulns)  # data is current through the latest addition
-# The catalog itself is current through its release date, which can be later than the newest
-# entry (for example in early January, before the first addition of the new year). Using the
-# release date keeps a finished year from being shown as "year to date".
-released = (feed.get("dateReleased") or latest)[:10]
-asof = max(released, latest[:10])
+# CISA's feed is the authoritative catalog, so a successful fetch means the counts are current
+# through today. Using today's date (not the newest entry's date) keeps a finished year from
+# being shown as "year to date" in early January, before the first addition of the new year.
+asof = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 OUT.write_text(json.dumps({
     "series": "kev-added",
     "asof": asof,
