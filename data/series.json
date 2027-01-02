@@ -30,10 +30,9 @@
    "2023": 28816,
    "2024": 39953,
    "2025": 48152,
-   "2026": 82887
+   "2026": 128526
   },
-  "partial_year": 2026,
-  "asof": "2026-10-19",
+  "asof": "2026-12-31",
   "fit_from": 2017,
   "notes": "2026 closed at about 2.7 times 2025's total; the cause has not been established from the source. The current and previous year are refreshed weekly from the NVD API and shown with their own as-of date. Counts by NVD published date, excluding Rejected records. Cross-checked: CVE.ICU (built from the same NVD feed) matches 2006\u20132025 exactly; Jerry Gamblin's year-end reviews are within 0.1% for 2023\u20132025. The 2017 step change coincides with CVE Numbering Authorities growing from 24 (start of 2016) to 78 (2017), per a 2023 NIST/CVE program presentation; fits start at 2017 by default.",
   "why": "Watch whether the 2026 jump persists into a full year and appears in KEV too. A sustained break would be one of several possible explanations to test, including NVD processing changes, CNA growth, and AI-assisted discovery.",
@@ -55,10 +54,9 @@
    "2023": 187,
    "2024": 186,
    "2025": 245,
-   "2026": 264
+   "2026": 399
   },
-  "partial_year": 2026,
-  "asof": "2026-10-16",
+  "asof": "2026-12-31",
   "fit_from": 2023,
   "notes": "2021 covers Nov 3\u2013Dec 31 only (launch backlog) and 2022 includes a large backfill of older exploited CVEs, so fits start at 2023 by default. Few full years, so forecasts stay short.",
   "why": "KEV lists CVEs that CISA has reliable evidence are being exploited and that have clear remediation guidance. It is a subset of all exploited CVEs, so absence from KEV does not mean a CVE is unexploited.",
@@ -137,11 +135,10 @@
    "2022": 2837,
    "2023": 5329,
    "2024": 6112,
-   "2025": 8146,
-   "2026": 8360
+   "2025": 8219,
+   "2026": 11805
   },
-  "partial_year": 2026,
-  "asof": "2026-10-19",
+  "asof": "2026-12-31",
   "fit_from": 2021,
   "notes": "2020 reflects limited tracker coverage and is excluded from fits. Counts differ by tracker and are revised as sites are re-scraped: the 2025 page showed 8,146 on 2026-10-20 and 8,219 on 2027-01-01. Yearly pages at ransomware.live/stats/YYYY; the current and previous year are re-read weekly.",
   "why": "An incomplete and noisy indicator: victims who pay or are never posted are missing, and posts can include duplicates or false claims. Useful for direction and scale, not as a census.",
