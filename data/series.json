@@ -35,9 +35,9 @@
   "partial_year": 2026,
   "asof": "2026-10-19",
   "fit_from": 2017,
-  "notes": "2026 is year-to-date; it already exceeds all of 2025 by about 72% with roughly 2.5 months left, and the cause has not been established from the source. Counts by NVD published date, excluding Rejected records. Cross-checked: CVE.ICU (built from the same NVD feed) matches 2006\u20132025 exactly; Jerry Gamblin's year-end reviews are within 0.1% for 2023\u20132025. The 2017 step change coincides with CVE Numbering Authorities growing from 24 (start of 2016) to 78 (2017), per a 2023 NIST/CVE program presentation; fits start at 2017 by default.",
+  "notes": "2026 closed at about 2.7 times 2025's total; the cause has not been established from the source. The current and previous year are refreshed weekly from the NVD API and shown with their own as-of date. Counts by NVD published date, excluding Rejected records. Cross-checked: CVE.ICU (built from the same NVD feed) matches 2006\u20132025 exactly; Jerry Gamblin's year-end reviews are within 0.1% for 2023\u20132025. The 2017 step change coincides with CVE Numbering Authorities growing from 24 (start of 2016) to 78 (2017), per a 2023 NIST/CVE program presentation; fits start at 2017 by default.",
   "why": "Watch whether the 2026 jump persists into a full year and appears in KEV too. A sustained break would be one of several possible explanations to test, including NVD processing changes, CNA growth, and AI-assisted discovery.",
-  "verification": "Independently re-verified 2026-10-20: CVE.ICU yearly summary (exact match 2006\u20132025); Gamblin 2023/2024/2025 reviews (\u22640.1%); 2026 YTD within 0.4% of CVE.ICU live count."
+  "verification": "Independently re-verified 2026-10-20: CVE.ICU yearly summary (exact match 2006\u20132025); Gamblin 2023/2024/2025 reviews (\u22640.1%); 2026 YTD within 0.4% of CVE.ICU live count. 2027-01-02: the NVD API count for 2026 (128,526 through 1 Jan 2027) is within 0.01% of Jerry Gamblin's year-end review (128,530) and his December report (128,528)."
  },
  {
   "id": "kev-added",
@@ -143,9 +143,9 @@
   "partial_year": 2026,
   "asof": "2026-10-19",
   "fit_from": 2021,
-  "notes": "2020 reflects limited tracker coverage and is excluded from fits. Counts differ by tracker and are revised as sites are re-scraped. Yearly pages at ransomware.live/stats/YYYY, retrieved 2026-10-20.",
+  "notes": "2020 reflects limited tracker coverage and is excluded from fits. Counts differ by tracker and are revised as sites are re-scraped: the 2025 page showed 8,146 on 2026-10-20 and 8,219 on 2027-01-01. Yearly pages at ransomware.live/stats/YYYY; the current and previous year are re-read weekly.",
   "why": "An incomplete and noisy indicator: victims who pay or are never posted are missing, and posts can include duplicates or false claims. Useful for direction and scale, not as a census.",
-  "verification": "Independently re-verified 2026-10-20: each year confirmed on ransomware.live/stats/YYYY."
+  "verification": "Independently re-verified 2026-10-20: each year confirmed on ransomware.live/stats/YYYY. 2027-01-02: 2025, 2026 and 2027 pages re-read (8,219; 11,805; 66)."
  },
  {
   "id": "itrc-compromises",

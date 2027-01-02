@@ -103,3 +103,11 @@ This page is held to a different standard from the main board and says so on the
 - Civic Cyber Watch also gained a sourced link from Omaha and Douglas County to the .NET flaw (WOWT quoting the shared IT agency).
 
 **Recovery Clock source upgrade, 2027-01-01 (build HRZN-20270101-2345Z).** Opened the organisations' own statements for Kansas (Governor and KDOL releases), Orlando Health (its updates page), Illinois (Comptroller releases) and ASIC (its statement); those four are now grade A. Grade counts: A 4, B 6, C 2. Corrections from primary sources: Kansas clock starts 8 Dec (public access disabled), not 7 Dec (detection); Illinois came back midday 12 Dec, not 11 Dec; Orlando Health's core records system was restored 31 Dec. Grade A now requires both the start date and the current status from the organisation's own statement, which is why Maryland stays at B (its start date comes from press). Not opened: City of Omaha incident page (would not load), PAP and UPI wire pages (blocked).
+
+## Main board freshness fix, 2027-01-02
+
+- **Why October dates persisted.** Only two series (KEV additions, ICS advisories) were refreshed by the weekly GitHub job. CVEs published and ransomware victims were hand-entered on 2026-10-19 and never refreshed, so their "as of" dates and the year-to-date pace alerts built on them stayed in October.
+- **CVEs published** now refresh weekly from the NVD API (published date, non-rejected). First run: 128,526 for 2026 through 1 Jan 2027, within 0.01% of Jerry Gamblin's year-end review (128,530).
+- **Ransomware victims** now carry a live file read from ransomware.live's yearly pages: 2025 revised to 8,219, 2026 at 11,805, 2027 at 66 (pages read 1 and 2 Jan 2027).
+- **KEV additions** now use the catalog's release date as the as-of date, so a finished year is no longer shown as year to date.
+- **Dates that remain on purpose:** "Independently re-verified 2026-10-20" notes and signpost "reviewed" dates record when a person-level check was last done. They change only when that check is repeated.
