@@ -1,14 +1,14 @@
 {
-  "generated": "2027-01-02T14:34:48.827Z",
+  "generated": "2027-01-02T14:49:25.039Z",
   "alerts": [
     {
-      "rule": "pace",
+      "rule": "yoy",
       "sev": "high",
       "ref": "kev-added",
-      "key": "2026:2026-12-31",
-      "title": "CISA KEV additions: 2026 on pace for 400 (+63.3%)",
-      "detail": "399 year-to-date as of 2026-12-31 (100% of the year) vs 245 in 2025. Straight-line run-rate; seasonal or bursty series can mislead.",
-      "fp": "pace|kev-added|2026:2026-12-31"
+      "key": "2026:629",
+      "title": "CISA KEV additions: +62.9% in 2026",
+      "detail": "245 in 2025 → 399 in 2026. Thresholds (fixed): ±25% medium / ±50% high.",
+      "fp": "yoy|kev-added|2026:629"
     },
     {
       "rule": "yoy",
@@ -38,15 +38,6 @@
       "fp": "band_break|ransomware-victims|2026"
     },
     {
-      "rule": "yoy",
-      "sev": "medium",
-      "ref": "kev-added",
-      "key": "2025:317",
-      "title": "CISA KEV additions: +31.7% in 2025",
-      "detail": "186 in 2024 → 245 in 2025. Thresholds (fixed): ±25% medium / ±50% high.",
-      "fp": "yoy|kev-added|2025:317"
-    },
-    {
       "rule": "accel",
       "sev": "medium",
       "ref": "cve-published",
@@ -54,6 +45,15 @@
       "title": "CVEs published: accelerating",
       "detail": "3-yr growth +64.6%/yr vs 10-yr +34.9%/yr.",
       "fp": "accel|cve-published|2026:30"
+    },
+    {
+      "rule": "yoy",
+      "sev": "medium",
+      "ref": "kev-share",
+      "key": "2026:-390",
+      "title": "KEV additions vs CVEs: -39.0% in 2026",
+      "detail": "0.51% in 2025 → 0.31% in 2026. Thresholds (fixed): ±25% medium / ±50% high.",
+      "fp": "yoy|kev-share|2026:-390"
     },
     {
       "rule": "yoy",
