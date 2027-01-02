@@ -8,7 +8,7 @@
   "scale": "lin",
   "source_name": "NIST NVD (counted from fkie-cad/nvd-json-data-feeds mirror)",
   "source_url": "https://github.com/fkie-cad/nvd-json-data-feeds",
-  "definition": "CVE records grouped by NVD 'published' date, excluding records with status Rejected.",
+  "definition": "CVE records grouped by NVD 'published' date, excluding records with status Rejected. The current and previous year are refreshed weekly on GitHub from the NVD API.",
   "values": {
    "2006": 6608,
    "2007": 6516,
@@ -130,7 +130,7 @@
   "scale": "lin",
   "source_name": "ransomware.live",
   "source_url": "https://www.ransomware.live/stats",
-  "definition": "Victims posted on ransomware data-leak sites tracked by ransomware.live, by year of posting.",
+  "definition": "Victims posted on ransomware data-leak sites tracked by ransomware.live, by year of posting. The current and previous year are re-read weekly from the yearly stats pages.",
   "values": {
    "2020": 247,
    "2021": 1775,

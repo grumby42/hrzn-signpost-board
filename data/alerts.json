@@ -1,5 +1,5 @@
 {
-  "generated": "2027-01-01T23:39:14.738Z",
+  "generated": "2027-01-02T14:33:19.269Z",
   "alerts": [
     {
       "rule": "pace",
@@ -18,6 +18,15 @@
       "title": "CVEs published: 2026 on pace for 104.0K (+116%)",
       "detail": "82.9K year-to-date as of 2026-10-19 (80% of the year) vs 48.2K in 2025. Straight-line run-rate; seasonal or bursty series can mislead.",
       "fp": "pace|cve-published|2026:2026-10-19"
+    },
+    {
+      "rule": "band_break",
+      "sev": "high",
+      "ref": "ransomware-victims",
+      "key": "2026",
+      "title": "Ransomware leak-site victims: 2026 broke the trend upward",
+      "detail": "Reported 11.8K; the linear fit through 2025 expected 9,703. That's 3.4 standard errors out (medium ≥ 1.645, high ≥ 2.326). Possible regime change or reporting change: check the source.",
+      "fp": "band_break|ransomware-victims|2026"
     },
     {
       "rule": "yoy",
@@ -41,19 +50,10 @@
       "rule": "yoy",
       "sev": "medium",
       "ref": "ransomware-victims",
-      "key": "2025:333",
-      "title": "Ransomware leak-site victims: +33.3% in 2025",
-      "detail": "6,112 in 2024 → 8,146 in 2025. Thresholds (fixed): ±25% medium / ±50% high.",
-      "fp": "yoy|ransomware-victims|2025:333"
-    },
-    {
-      "rule": "pace",
-      "sev": "medium",
-      "ref": "ransomware-victims",
-      "key": "2026:2026-10-19",
-      "title": "Ransomware leak-site victims: 2026 on pace for 10.5K (+28.7%)",
-      "detail": "8,360 year-to-date as of 2026-10-19 (80% of the year) vs 8,146 in 2025. Straight-line run-rate; seasonal or bursty series can mislead.",
-      "fp": "pace|ransomware-victims|2026:2026-10-19"
+      "key": "2026:436",
+      "title": "Ransomware leak-site victims: +43.6% in 2026",
+      "detail": "8,219 in 2025 → 11.8K in 2026. Thresholds (fixed): ±25% medium / ±50% high.",
+      "fp": "yoy|ransomware-victims|2026:436"
     },
     {
       "rule": "band_break",

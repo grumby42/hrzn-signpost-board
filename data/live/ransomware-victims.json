@@ -1,0 +1,12 @@
+{
+  "series": "ransomware-victims",
+  "asof": "2027-01-01",
+  "fetched": "2027-01-02T14:40Z",
+  "source": "https://www.ransomware.live/stats/YYYY (yearly pages read 2027-01-01 and 2027-01-02; 2025 page showed 8,219, 2026 page 11,805, 2027 page 66)",
+  "partial_year": 2027,
+  "values": {
+    "2025": 8219,
+    "2026": 11805,
+    "2027": 66
+  }
+}

@@ -3,7 +3,7 @@ on:
   schedule:
     - cron: "17 13 * * 1"   # Mondays 13:17 UTC
   push:
-    paths: ["data/series.json", "data/rules.json", "data/events.json", "src/**"]
+    paths: ["data/series.json", "data/rules.json", "data/events.json", "data/live/ransomware-victims.json", "src/**", "scripts/**"]
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -28,6 +28,11 @@ jobs:
         run: python3 scripts/update_kev.py
       - name: Pull ICS Advisory Project dataset
         run: python3 scripts/update_ics.py
+      - name: Pull CVE counts from NVD (keeps the last good file if NVD is unreachable)
+        continue-on-error: true
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: python3 scripts/update_cve.py
       - name: Evaluate alerts (opens an Issue per new HIGH alert)
         env:
           GH_TOKEN: ${{ github.token }}
