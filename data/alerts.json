@@ -1,5 +1,5 @@
 {
-  "generated": "2027-01-02T14:33:19.269Z",
+  "generated": "2027-01-02T14:34:48.827Z",
   "alerts": [
     {
       "rule": "pace",
@@ -11,13 +11,22 @@
       "fp": "pace|kev-added|2026:2026-12-31"
     },
     {
-      "rule": "pace",
+      "rule": "yoy",
       "sev": "high",
       "ref": "cve-published",
-      "key": "2026:2026-10-19",
-      "title": "CVEs published: 2026 on pace for 104.0K (+116%)",
-      "detail": "82.9K year-to-date as of 2026-10-19 (80% of the year) vs 48.2K in 2025. Straight-line run-rate; seasonal or bursty series can mislead.",
-      "fp": "pace|cve-published|2026:2026-10-19"
+      "key": "2026:1669",
+      "title": "CVEs published: +167% in 2026",
+      "detail": "48.2K in 2025 → 128.5K in 2026. Thresholds (tuned to this series): ±39% medium / ±127% high.",
+      "fp": "yoy|cve-published|2026:1669"
+    },
+    {
+      "rule": "band_break",
+      "sev": "high",
+      "ref": "cve-published",
+      "key": "2026",
+      "title": "CVEs published: 2026 broke the trend upward",
+      "detail": "Reported 128.5K; the exponential fit through 2025 expected 48.6K. That's 6.8 standard errors out (medium ≥ 1.645, high ≥ 2.326). Possible regime change or reporting change: check the source.",
+      "fp": "band_break|cve-published|2026"
     },
     {
       "rule": "band_break",
@@ -38,13 +47,13 @@
       "fp": "yoy|kev-added|2025:317"
     },
     {
-      "rule": "band_break",
+      "rule": "accel",
       "sev": "medium",
       "ref": "cve-published",
-      "key": "2025",
-      "title": "CVEs published: 2025 broke the trend upward",
-      "detail": "Reported 48.2K; the exponential fit through 2024 expected 38.7K. That's 1.7 standard errors out (medium ≥ 1.645, high ≥ 2.326). Possible regime change or reporting change: check the source.",
-      "fp": "band_break|cve-published|2025"
+      "key": "2026:30",
+      "title": "CVEs published: accelerating",
+      "detail": "3-yr growth +64.6%/yr vs 10-yr +34.9%/yr.",
+      "fp": "accel|cve-published|2026:30"
     },
     {
       "rule": "yoy",
